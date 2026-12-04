@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from angelorum.dados import DadosInvalidos, Voz, carregar, para_dict_site, romano
-from angelorum.site import json_para_script, renderizar_site
+from angelorum.site import json_para_script, renderizar_repertorio
 
 RAIZ = Path(__file__).resolve().parents[1]
 DADOS = RAIZ / "data" / "missa-2026-12-13.json"
@@ -93,11 +93,12 @@ def test_json_seguro_dentro_de_script():
     assert "</script>" not in json_para_script({"x": "</script><b>"})
 
 
-def test_site_renderiza(rep):
-    html = renderizar_site(rep, LOGO)
+def test_pagina_do_repertorio_renderiza(rep):
+    html = renderizar_repertorio(rep)
     assert html.startswith("<!DOCTYPE html>")
     assert "Primeira Missa do Padre Gabriel" in html
     assert "Gaudete" in html
+    assert 'href="../assets/angelorum.css"' in html  # página fica em dist/repertorio/
     dados = para_dict_site(rep)
     assert len(dados["rep"]) == 14
     assert "{{" not in html and "{%" not in html  # nada do Jinja sobrou

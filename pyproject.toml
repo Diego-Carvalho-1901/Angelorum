@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "angelorum"
-version = "1.0.0"
+version = "1.1.0"
 description = "Gerador de repertório de missa (PDF para impressão e site) do Ministério Angelorum"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -28,7 +28,7 @@ angelorum = "angelorum.__main__:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-angelorum = ["templates/*"]
+angelorum = ["templates/*", "templates/site/*", "templates/static/*"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

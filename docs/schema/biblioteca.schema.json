@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Diego-Carvalho-1901/Angelorum/docs/schema/biblioteca.schema.json",
+  "title": "Biblioteca de músicas — Ministério Angelorum",
+  "description": "Formato de data/biblioteca.json. Ver docs/FORMATO-DOS-DADOS.md.",
+  "type": "object",
+  "required": ["momentos", "musicas"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "momentos": { "type": "array", "items": { "type": "string" }, "description": "Momentos da missa, na ordem em que acontecem" },
+    "tempos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["nome"],
+        "properties": {
+          "nome": { "type": "string", "examples": ["Advento", "Natal", "Nossa Senhora"] },
+          "cor": { "enum": ["roxo", "branco", "vermelho", "verde", "azul", "rosa"], "description": "Cor litúrgica, usada no marcador do site" },
+          "descricao": { "type": "string" }
+        }
+      }
+    },
+    "marcacoes_do_repertorio": {
+      "type": "object",
+      "additionalProperties": { "type": "array", "items": { "type": "string" } },
+      "description": "Título de uma música dos repertórios publicados → tempos em que ela também deve aparecer"
+    },
+    "ignorar_do_repertorio": { "type": "array", "items": { "type": "string" }, "description": "Títulos dos repertórios que não entram na biblioteca" },
+    "musicas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["titulo", "autor", "momentos"],
+        "properties": {
+          "titulo": { "type": "string" },
+          "autor": { "type": "string" },
+          "momentos": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "tempos": { "type": "array", "items": { "type": "string" } },
+          "links": {
+            "type": "array",
+            "items": { "type": "object", "required": ["rotulo", "url"], "properties": { "rotulo": { "type": "string" }, "url": { "type": "string", "format": "uri" } } },
+            "description": "Gravações escolhidas pelo grupo. Sem links, o site mostra \"Buscar no YouTube\"."
+          },
+          "nota": { "type": "string" }
+        }
+      }
+    }
+  }
+}

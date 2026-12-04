@@ -17,7 +17,8 @@ lira e notas musicais, dois anjos em tom de pergaminho e a faixa "MINISTÉRIO AN
 | `--paper` / `--bg` | `#FBF6EA` | fundo da logo | papel | fundo | `#121A2B` |
 | `--ink` | `#2B2620` | traço dos anjos | texto | texto | `#EFE6D2` |
 | `--muted` | `#6E6455` | — | autores, notas | autores, notas | `#B6AB95` |
-| `--rose` | `#B5567A` | cor litúrgica do *Gaudete* | — | "a confirmar", destaque | `#E59AB6` |
+| `--rose` | `#B5567A` | cor litúrgica do *Gaudete* | — | "a confirmar", "ainda não publicado" | `#E59AB6` |
+| `--l-roxo` · `--l-branco` · `--l-vermelho` · `--l-azul` | `#7A4F9A` · `#B9A36A` · `#B3412E` · `#3F6FB0` | cores litúrgicas | — | marcadores de tempo na biblioteca | iguais (branco vira `#E8DCBC`) |
 
 O dourado do site claro é um pouco mais escuro (`#A8822A`) que o do PDF para manter contraste suficiente sobre o
 fundo claro da tela.
@@ -49,7 +50,31 @@ Tamanhos no site: título 32–52 px (fluido), título de música 21–26 px, te
 - **QR code** — 17 mm, vetorial.
 - **Papel** — pergaminho de ponta a ponta com moldura dourada de 0,6 pt.
 
-### Site
+### Site — comum a todas as páginas
+
+- **Barra de navegação** — azul do escudo, logo pequena, página atual em botão dourado. No celular vira barra fixa
+  embaixo com ícones (casa, calendário, notas, pena).
+- **Cabeçalho de página** — faixa azul com gradiente, sobretítulo em itálico dourado, título em Cinzel.
+- **Botões** — principal dourado, secundário claro com borda; todos com 44 px de altura.
+- **Aviso flutuante** — pílula azul com borda dourada que aparece embaixo ao copiar ou adicionar algo.
+
+### Site — Início
+
+- **Abertura** — campo azul em tela cheia, sol de 36 raios dourados, notas musicais e faíscas, brasão grande com halo.
+- **Cartão "Próxima missa"** — sobe por cima da abertura; data no formato de folhinha (mês azul, dia em Cinzel).
+- **Atalhos** — três cartões com ícone dourado em quadro azul e o número romano grande ao fundo (I, II, III).
+
+### Site — Missas, Biblioteca, Montar
+
+- **Calendário** — dias com missa em fundo pergaminho; marcador dourado cheio (publicado) ou contorno rosa (não
+  publicado); hoje circulado em dourado.
+- **Cartão de missa** — folhinha à esquerda; status "Repertório ainda não publicado" em rosa tracejado.
+- **Filtros da biblioteca** — alternância azul/dourada e pílulas com contagem; o círculo de cada música tem uma nota
+  musical (azul nos momentos, cor litúrgica nos tempos).
+- **Link de busca** — mesmo botão do "Ouvir", com lupa e borda tracejada.
+- **Editor do Montar** — um cartão por momento (tracejado enquanto vazio) e, ao lado, a prévia em forma de folha.
+
+### Site — página do repertório
 
 - **Topo** — gradiente radial azul com 18 raios dourados em SVG partindo do alto, como luz sobre o brasão; logo com
   cantos arredondados, halo dourado e sombra.
@@ -62,11 +87,18 @@ Tamanhos no site: título 32–52 px (fluido), título de música 21–26 px, te
 
 ## 4. Movimento
 
-Uma única animação: a logo sobe e aparece suavemente ao abrir a página (0,9 s). Desligada para quem ativou
-"reduzir movimento" no sistema.
+| Onde | Animação |
+|---|---|
+| Início | sol girando (160 s por volta), halo pulsando (5 s), notas subindo (14–28 s cada), faíscas piscando, brasão surgindo com desfoque e acompanhando o ponteiro, título/frase/botões em sequência, cartões aparecendo ao rolar |
+| Cartões de atalho | sobem 4 px e ganham sombra ao passar o mouse; a seta anda para a direita |
+| Missas do mês | o cartão escolhido no calendário recebe um contorno dourado |
+| Página do repertório | a logo sobe e aparece (0,9 s) |
+
+Tudo é desligado para quem ativou "reduzir movimento" no sistema: a página aparece parada e completa.
 
 ## 5. Uso da logo
 
 - Arquivo original: `assets/logo.png` (484×481 px, fundo pergaminho).
 - No PDF entra em PNG com `mix-blend-mode: multiply`, para o fundo da logo se fundir ao papel.
-- No site entra convertida para JPEG (≈90 KB).
+- No site é gravada uma vez como `dist/assets/logo.jpg` (JPEG, ≈90 KB) e usada por todas as páginas, inclusive como
+  ícone da aba.

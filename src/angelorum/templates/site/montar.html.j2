@@ -1,0 +1,259 @@
+{% extends "site/base.html.j2" %}
+{% block titulo %}Montar repertório · {{ grupo }}{% endblock %}
+{% block estilo %}
+<style>
+.lay{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:28px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card>h2{font-size:22px;color:var(--head);margin-bottom:12px}
+.campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.campos .l2{grid-column:1/-1}
+.base{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.base select{width:auto;flex:1;min-width:200px}
+.slots{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:12px}
+.slot{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--panel);display:grid;gap:10px}
+.slot.vazio{border-style:dashed}
+.sl1{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center}
+.sl1 .no{width:40px;height:40px;font-size:13px}
+.mv{display:flex;gap:4px}
+.mv button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.mv button:hover{border-color:var(--gold)}
+.mv button svg{width:14px;height:14px;fill:currentColor}
+.mv button[disabled]{opacity:.3;cursor:default}
+.livre{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.livre .l2{grid-column:1/-1}
+.sl3{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.sl3 .links{margin:0}
+.sl3 .links a{min-height:38px;font-size:15px}
+.addm{margin-top:12px;width:100%}
+.prev{position:sticky;top:80px;display:grid;gap:14px}
+.folha{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 16px 36px #1d2b4512;max-height:60vh;overflow:auto}
+.folha .k{color:var(--gold);font-style:italic;font-size:15px}
+.folha h3{font-size:22px;color:var(--head);line-height:1.15;margin:2px 0}
+.folha .meta{color:var(--muted);font-size:15px}
+.folha ol{list-style:none;padding:0;margin:14px 0 0;border-top:1px solid var(--line)}
+.folha li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.folha li .no{width:30px;height:30px;font-size:11px}
+.folha li .mo{font-size:14px}
+.folha li b{font-family:Cinzel,serif;font-weight:600;color:var(--head);font-size:16px;display:block;line-height:1.25}
+.folha li span.au{font-size:15px}
+.folha li.falta b{color:var(--muted);font-family:"EB Garamond",serif;font-style:italic;font-weight:400}
+.acoes{display:grid;gap:8px}
+.falt{font-size:15px;color:var(--rose)}
+details{border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--panel)}
+summary{cursor:pointer;min-height:32px;color:var(--head);font-weight:600}
+pre{white-space:pre-wrap;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;margin:10px 0 0;max-height:260px;overflow:auto;background:var(--soft);padding:10px;border-radius:10px}
+.dica{font-size:15px;color:var(--muted);margin:0}
+.dica code{font-size:14px}
+@media(max-width:900px){.lay{grid-template-columns:minmax(0,1fr)}.prev{position:static}.folha{max-height:none}}
+@media(max-width:520px){.campos,.livre{grid-template-columns:minmax(0,1fr)}.sl1{grid-template-columns:minmax(0,1fr) auto}.sl1 .no{display:none}}
+</style>
+{% endblock %}
+{% block conteudo %}
+<section class="ph band">
+  <div class="wrap">
+    <div class="kick">Personalização</div>
+    <h1>Montar repertório</h1>
+    <p>Escolha os cantos momento a momento, com as sugestões da biblioteca para o tempo litúrgico. Quando terminar, copie a mensagem pronta para o grupo ou o arquivo para publicar no site.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap lay">
+    <div>
+      <div class="card">
+        <h2>A missa</h2>
+        <div class="campos">
+          <label class="f l2">Título<input id="f-titulo" placeholder="Ex.: Missa do 4º Domingo do Advento"></label>
+          <label class="f">Data<input id="f-data" type="date"></label>
+          <label class="f">Tempo litúrgico<input id="f-tempo" list="tempos" placeholder="Ex.: Quarto Domingo do Advento"></label>
+          <label class="f">Horário da missa<input id="f-horario" placeholder="Ex.: 8:30"></label>
+          <label class="f">Chegada do grupo<input id="f-chegada" placeholder="Ex.: 7:30"></label>
+          <label class="f">Local<input id="f-local" placeholder="Ex.: Paróquia São José Operário"></label>
+          <label class="f">Cidade<input id="f-cidade" placeholder="Ex.: Planaltina - GO"></label>
+        </div>
+        <datalist id="tempos"></datalist>
+        <div class="base">
+          <label for="f-base" class="sr">Usar um repertório publicado como base</label>
+          <select id="f-base"><option value="">Partir de um repertório publicado…</option></select>
+          <button class="btn sm" type="button" id="usar">Usar como base</button>
+          <button class="btn sm ghost" type="button" id="limpar">Começar do zero</button>
+        </div>
+      </div>
+      <ol class="slots" id="slots"></ol>
+      <button class="btn addm" type="button" id="addm">{{ '' }}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 2h2v5h5v2H9v5H7V9H2V7h5z"/></svg>Adicionar momento</button>
+    </div>
+    <aside class="prev" aria-label="Prévia do repertório">
+      <div class="folha" id="folha"></div>
+      <div class="acoes">
+        <div class="falt" id="falt" aria-live="polite"></div>
+        <button class="btn pri" type="button" id="cp-zap"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 1h8a2 2 0 012 2v8h-2V3H5zM2 5h8a1 1 0 011 1v8a1 1 0 01-1 1H2a1 1 0 01-1-1V6a1 1 0 011-1zm1 2v6h6V7z"/></svg>Copiar mensagem para o WhatsApp</button>
+        <button class="btn" type="button" id="cp-json"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 1h8a2 2 0 012 2v8h-2V3H5zM2 5h8a1 1 0 011 1v8a1 1 0 01-1 1H2a1 1 0 01-1-1V6a1 1 0 011-1zm1 2v6h6V7z"/></svg>Copiar arquivo para publicar no site</button>
+        <details><summary>Ver a mensagem do WhatsApp</summary><pre id="zap"></pre></details>
+        <p class="dica">O rascunho fica salvo neste navegador. Para publicar no site, salve o arquivo copiado em <code>data/missa-AAAA-MM-DD.json</code>, aponte a missa para ele em <code>data/agenda.json</code> e rode <code>python -m angelorum site</code>.</p>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}
+{% block script %}
+<script>
+{
+const A = Angelorum, esc = A.esc;
+const B = {{ biblioteca_json | safe }};
+const PUB = {{ publicados_json | safe }};
+const GRUPO = {{ grupo | tojson }};
+const $ = id => document.getElementById(id);
+const CAMPOS = ['titulo', 'data', 'tempo', 'horario', 'chegada', 'local', 'cidade'];
+const svg = d => `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>`;
+const SOBE = svg('M8 3l5 5-1 1-3.3-3.3V14H7.3V5.7L4 9 3 8z'), DESCE = svg('M8 13L3 8l1-1 3.3 3.3V2h1.4v8.3L12 7l1 1z'), TIRA = svg('M4 3l4 4 4-4 1 1-4 4 4 4-1 1-4-4-4 4-1-1 4-4-4-4z');
+
+let R = A.rascunho();
+
+$('tempos').innerHTML = ['Tempo Comum', ...B.tempos.map(t => t.nome)].map(t => `<option value="${esc(t)}">`).join('');
+$('f-base').innerHTML += PUB.map((p, i) => `<option value="${i}">${esc(A.ddmm(p.missa.data))} · ${esc(p.missa.titulo)}</option>`).join('');
+
+/* tempos da biblioteca citados no tempo litúrgico digitado ("Terceiro Domingo do Advento" → Advento) */
+const temposDaMissa = () => { const t = (R.missa.tempo || '').toLowerCase(); return B.tempos.map(x => x.nome).filter(n => t.includes(n.toLowerCase())); };
+
+/* "Comunhão" repetida vira "Comunhão I", "Comunhão II" na saída */
+function rotulos() {
+  const tot = {}, vistos = {};
+  R.itens.forEach(s => { if (s.titulo) tot[s.momento] = (tot[s.momento] || 0) + 1; });
+  return R.itens.map(s => { if (!s.titulo || tot[s.momento] < 2) return s.momento; vistos[s.momento] = (vistos[s.momento] || 0) + 1; return s.momento + ' ' + A.ROMANOS[vistos[s.momento] - 1]; });
+}
+
+function opcoes(s) {
+  const tm = temposDaMissa();
+  const doMomento = B.musicas.filter(m => m.momentos.includes(s.momento));
+  const sug = doMomento.filter(m => m.tempos.some(t => tm.includes(t)));
+  const resto = doMomento.filter(m => !sug.includes(m));
+  const outras = B.musicas.filter(m => !doMomento.includes(m));
+  const sel = B.musicas.findIndex(m => m.titulo === s.titulo);
+  const op = m => `<option value="${m.id}"${m.id === sel ? ' selected' : ''}>${esc(m.titulo)} — ${esc(m.autor)}</option>`;
+  const grupo = (rot, ms) => ms.length ? `<optgroup label="${esc(rot)}">${ms.map(op).join('')}</optgroup>` : '';
+  const livre = s.titulo && sel < 0;
+  return `<option value="">— Escolher música —</option>`
+    + grupo('Sugestões para ' + tm.join(' e '), sug)
+    + grupo('Para ' + s.momento, resto)
+    + grupo('Outras músicas da biblioteca', outras)
+    + `<option value="livre"${livre || s.livre ? ' selected' : ''}>Outra música (digitar)…</option>`;
+}
+
+function renderSlots() {
+  const rs = rotulos();
+  $('slots').innerHTML = R.itens.map((s, i) => {
+    const livre = s.livre || (s.titulo && !B.musicas.some(m => m.titulo === s.titulo));
+    const momOps = [...new Set([...B.momentos, s.momento])].map(m => `<option${m === s.momento ? ' selected' : ''}>${esc(m)}</option>`).join('');
+    return `<li class="slot${s.titulo ? '' : ' vazio'}" data-i="${i}">
+      <div class="sl1"><span class="no" aria-hidden="true">${A.ROMANOS[i] || i + 1}</span>
+        <label><span class="sr">Momento ${i + 1}</span><select data-k="momento">${momOps}</select></label>
+        <div class="mv"><button type="button" data-a="sobe" aria-label="Subir" ${i ? '' : 'disabled'}>${SOBE}</button><button type="button" data-a="desce" aria-label="Descer" ${i < R.itens.length - 1 ? '' : 'disabled'}>${DESCE}</button><button type="button" data-a="tira" aria-label="Remover ${esc(rs[i])}">${TIRA}</button></div></div>
+      <label><span class="sr">Música para ${esc(rs[i])}</span><select data-k="musica">${opcoes(s)}</select></label>
+      ${livre ? `<div class="livre">
+        <label class="f">Título<input data-k="titulo" value="${esc(s.titulo)}" placeholder="Nome da música"></label>
+        <label class="f">Autor<input data-k="autor" value="${esc(s.autor)}" placeholder="Compositor ou intérprete"></label>
+        <label class="f l2">Link (YouTube, Instagram…)<input data-k="url" type="url" inputmode="url" value="${esc(s.links[0] && !s.busca ? s.links[0][1] : '')}" placeholder="https://…"></label></div>` : ''}
+      <div class="sl3"><label class="tog"><input type="checkbox" data-k="talvez"${s.talvez ? ' checked' : ''}> A confirmar ("Talvez")</label>
+        ${s.titulo && s.links.length ? A.links(s.links.slice(0, 1), s.busca) : ''}</div>
+    </li>`;
+  }).join('');
+}
+
+function renderPrevia() {
+  const rs = rotulos(), m = R.missa;
+  const quando = [m.data ? A.data(m.data).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }) : '', m.horario ? 'às ' + m.horario : ''].filter(Boolean).join(' ');
+  $('folha').innerHTML = `<div class="k">Repertório · prévia</div><h3>${esc(m.titulo || 'Missa sem título')}</h3>
+    <div class="meta">${esc([m.tempo, quando, m.local].filter(Boolean).join(' · ') || 'Preencha os dados da missa')}</div>
+    <ol>${R.itens.map((s, i) => `<li class="${s.titulo ? '' : 'falta'}"><span class="no">${A.ROMANOS[i] || i + 1}</span><div>
+      <div class="mo">${esc(rs[i])}${s.talvez ? '<span class="tz">a confirmar</span>' : ''}</div>
+      <b>${s.titulo ? esc(s.titulo) : 'escolher música'}</b>${s.autor ? `<span class="au">${esc(s.autor)}</span>` : ''}</div></li>`).join('')}</ol>`;
+  const faltam = CAMPOS.filter(c => !m[c]).map(c => ({ titulo: 'título', data: 'data', tempo: 'tempo litúrgico', horario: 'horário', chegada: 'chegada do grupo', local: 'local', cidade: 'cidade' }[c]));
+  const vazios = R.itens.filter(s => !s.titulo).length;
+  $('falt').textContent = [vazios ? `${vazios} momento${vazios > 1 ? 's' : ''} sem música` : '', faltam.length ? 'falta: ' + faltam.join(', ') : ''].filter(Boolean).join(' · ');
+  $('zap').textContent = textoZap();
+}
+
+function render() { renderSlots(); renderPrevia(); A.salvarRascunho(R); }
+
+/* mensagem no mesmo formato que o grupo já usa no WhatsApp */
+function textoZap() {
+  const m = R.missa, rs = rotulos(), sep = '----- // ----- // -----';
+  let t = `*${m.data ? A.ddmm(m.data) + ' - ' : ''}${(m.titulo || 'MISSA').toUpperCase()}*\n${m.tempo ? '_' + m.tempo + '_\n' : ''}\n${sep}\n`;
+  R.itens.forEach((s, i) => {
+    if (!s.titulo) return;
+    t += `\n*${rs[i]}${s.talvez ? ' (Talvez)' : ''}: ${s.titulo}${s.autor ? ' (' + s.autor + ')' : ''}*\n`;
+    s.links.forEach(([r, u], j) => { t += (j && r ? r + '\n' : '') + u + '\n'; });
+    t += `\n${sep}\n`;
+  });
+  if (m.local || m.horario || m.chegada) {
+    t += `\n*INFORMAÇÕES DA MISSA*\n\n`;
+    if (m.local) t += `Local - ${m.local}${m.cidade ? ' - ' + m.cidade : ''}\n`;
+    if (m.horario) t += `Horário da missa - ${m.horario}\n`;
+    if (m.chegada) t += `Horário que devemos chegar ao local - ${m.chegada}\n`;
+  }
+  return t.trim() + '\n';
+}
+
+/* arquivo no formato de data/missa-AAAA-MM-DD.json (docs/FORMATO-DOS-DADOS.md) */
+function arquivoJson() {
+  const m = R.missa, rs = rotulos();
+  return JSON.stringify({
+    $schema: '../docs/schema/repertorio.schema.json', grupo: GRUPO,
+    missa: { titulo: m.titulo, tempo_liturgico: m.tempo, data: m.data, horario: m.horario, chegada_grupo: m.chegada, local: m.local, cidade: m.cidade },
+    ensaios: [],
+    repertorio: R.itens.map((s, i) => [s, i]).filter(([s]) => s.titulo).map(([s, i]) => Object.assign(
+      { momento: rs[i], titulo: s.titulo, autor: s.autor || 'Autor não informado' },
+      s.talvez ? { a_confirmar: true } : {},
+      { links: (s.links.length ? s.links : [A.linkBusca(s.titulo, s.autor)]).map(([rotulo, url]) => ({ rotulo, url })) }))
+  }, null, 2) + '\n';
+}
+
+/* ---- eventos ---- */
+CAMPOS.forEach(c => { const el = $('f-' + c); el.value = R.missa[c] || ''; el.addEventListener('input', () => { R.missa[c] = el.value; if (c === 'tempo') renderSlots(); renderPrevia(); A.salvarRascunho(R); }); });
+
+$('slots').addEventListener('change', e => {
+  const li = e.target.closest('.slot'); if (!li) return;
+  const i = Number(li.dataset.i), s = R.itens[i], k = e.target.dataset.k;
+  if (k === 'momento') s.momento = e.target.value;
+  else if (k === 'talvez') s.talvez = e.target.checked;
+  else if (k === 'musica') {
+    const v = e.target.value;
+    if (v === 'livre') Object.assign(s, { livre: true, titulo: '', autor: '', links: [], busca: false });
+    else if (v === '') Object.assign(s, { livre: false, titulo: '', autor: '', links: [], busca: false });
+    else { const m = B.musicas[Number(v)]; Object.assign(s, { livre: false, titulo: m.titulo, autor: m.autor, links: m.links, busca: m.busca }); }
+  }
+  render();
+});
+$('slots').addEventListener('input', e => {
+  const li = e.target.closest('.slot'), k = e.target.dataset.k; if (!li || !['titulo', 'autor', 'url'].includes(k)) return;
+  const s = R.itens[Number(li.dataset.i)];
+  if (k === 'url') { s.links = e.target.value.trim() ? [['Ouvir', e.target.value.trim()]] : []; s.busca = false; }
+  else s[k] = e.target.value;
+  s.livre = true;
+  if (k === 'titulo' && !s.links.length) { s.links = []; }
+  renderPrevia(); A.salvarRascunho(R);
+});
+$('slots').addEventListener('focusout', e => { if (e.target.dataset.k === 'titulo' || e.target.dataset.k === 'url') renderSlots(); });
+$('slots').addEventListener('click', e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const i = Number(b.closest('.slot').dataset.i), it = R.itens;
+  if (b.dataset.a === 'sobe' && i > 0) [it[i - 1], it[i]] = [it[i], it[i - 1]];
+  if (b.dataset.a === 'desce' && i < it.length - 1) [it[i + 1], it[i]] = [it[i], it[i + 1]];
+  if (b.dataset.a === 'tira') it.splice(i, 1);
+  render();
+});
+$('addm').addEventListener('click', () => { R.itens.push(A.slotVazio('Canto Final')); render(); $('slots').lastElementChild.querySelector('select').focus(); });
+$('usar').addEventListener('click', () => {
+  const p = PUB[Number($('f-base').value)]; if (!p) { A.toast('Escolha um repertório na lista'); return; }
+  R.itens = p.rep.map(m => ({ momento: m.momento.replace(/\s+(I|II|III|IV|V)$/, ''), titulo: m.titulo, autor: m.autor, links: m.links, busca: false, talvez: m.talvez }));
+  render(); A.toast('Repertório de ' + A.ddmm(p.missa.data) + ' carregado. Agora é só trocar o que precisar.');
+});
+$('limpar').addEventListener('click', () => {
+  if (R.itens.some(s => s.titulo) && $('limpar').dataset.ok !== '1') { $('limpar').dataset.ok = '1'; $('limpar').textContent = 'Toque de novo para apagar'; setTimeout(() => { $('limpar').dataset.ok = ''; $('limpar').textContent = 'Começar do zero'; }, 3000); return; }
+  R = A.rascunhoNovo(); CAMPOS.forEach(c => $('f-' + c).value = ''); $('limpar').dataset.ok = ''; $('limpar').textContent = 'Começar do zero'; render();
+});
+$('cp-zap').addEventListener('click', () => A.copiar(textoZap(), 'Mensagem copiada: é só colar no grupo'));
+$('cp-json').addEventListener('click', () => A.copiar(arquivoJson(), 'Arquivo copiado: salve como data/missa-' + (R.missa.data || 'AAAA-MM-DD') + '.json'));
+render();
+}
+</script>
+{% endblock %}

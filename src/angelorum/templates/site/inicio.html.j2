@@ -1,0 +1,212 @@
+{% extends "site/base.html.j2" %}
+{% block titulo %}{{ grupo }} · Início{% endblock %}
+{% block estilo %}
+<style>
+/* ---- abertura animada ---- */
+.ab{position:relative;min-height:min(88vh,860px);display:grid;place-items:center;overflow:hidden;color:#f3e7c6;
+  background:radial-gradient(90% 70% at 50% 38%,#2f4268 0%,#1d2b45 48%,#101827 100%);padding:48px max(5vw,16px) 72px}
+.ab .sol{position:absolute;left:50%;top:40%;width:min(1500px,240vw);aspect-ratio:1;translate:-50% -50%;opacity:.38;pointer-events:none}
+.ab .notas,.ab .brilho{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.nota{position:absolute;bottom:-40px;fill:#d9b65c;opacity:0}
+.faisca{position:absolute;width:3px;height:3px;border-radius:50%;background:#f6e3a8;box-shadow:0 0 8px 2px #d9b65c99;opacity:0}
+.ab .centro{position:relative;display:grid;justify-items:center;text-align:center;gap:14px;max-width:760px}
+.escudo{position:relative;width:clamp(210px,34vw,320px);aspect-ratio:1;transform-style:preserve-3d;transition:transform .25s ease-out}
+.escudo img{width:100%;height:100%;border-radius:28px;object-fit:cover;box-shadow:0 0 0 1px #d9b65c88,0 0 0 10px #d9b65c14,0 34px 70px #000a;position:relative}
+.escudo:before{content:"";position:absolute;inset:-18%;border-radius:50%;background:radial-gradient(circle,#d9b65c55 0%,#d9b65c00 65%)}
+.ab h1{font-size:clamp(34px,6vw,62px);line-height:1.04;color:#fbf3dc;letter-spacing:.01em;margin-top:10px}
+.ab .lema{font-size:clamp(18px,2.2vw,21px);color:#e2d5b3;max-width:52ch;margin:0}
+.ab .lema i{color:#d9b65c}
+.acoes{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:8px}
+.acoes .btn{border-color:#d9b65c88;background:#ffffff10;color:#fbf3dc}
+.acoes .btn.pri{background:#d9b65c;border-color:#d9b65c;color:#1d2b45}
+.acoes .btn:hover{background:#ffffff22}.acoes .btn.pri:hover{background:#e7c873}
+.desca{position:absolute;bottom:18px;left:50%;translate:-50% 0;color:#d9b65c;font-size:15px;text-decoration:none;display:grid;justify-items:center;gap:2px}
+.desca svg{width:18px;height:18px;fill:#d9b65c}
+
+/* ---- próxima missa ---- */
+.prox{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(16px,3vw,32px);align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,28px);box-shadow:0 18px 40px #1d2b4514;margin-top:-64px;position:relative}
+.dia{width:96px;border-radius:16px;overflow:hidden;text-align:center;border:1px solid var(--line);background:var(--bg)}
+.dia span{display:block;background:var(--navy);color:#d9b65c;font-size:14px;padding:4px 0;text-transform:lowercase}
+.dia b{display:block;font-family:Cinzel,serif;font-size:40px;color:var(--head);line-height:1.15;padding:4px 0 0}
+.dia small{display:block;color:var(--muted);font-size:14px;padding-bottom:6px}
+.prox .rot{color:var(--gold);font-weight:600;font-size:16px}
+.prox h2{font-size:clamp(22px,2.8vw,30px);color:var(--head);line-height:1.15;margin:2px 0 4px}
+.prox .meta{color:var(--muted)}
+.prox .naopub{color:var(--rose);font-style:italic}
+.prox .lado{display:grid;gap:8px;justify-items:end;text-align:right}
+.pill{display:inline-block;border:1px solid var(--gold);color:var(--gold);border-radius:99px;padding:3px 14px;font-size:16px;white-space:nowrap}
+
+/* ---- atalhos ---- */
+.atalhos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.at{position:relative;display:grid;align-content:start;gap:10px;padding:26px 24px 24px;border-radius:20px;background:var(--panel);border:1px solid var(--line);text-decoration:none;color:var(--ink);overflow:hidden;transition:transform .25s,box-shadow .25s,border-color .25s}
+.at:hover,.at:focus-visible{transform:translateY(-4px);box-shadow:0 22px 44px #1d2b4522;border-color:var(--gold)}
+.at .ic{width:64px;height:64px;border-radius:18px;background:var(--navy);display:grid;place-items:center;box-shadow:inset 0 0 0 1px #d9b65c66}
+.at .ic svg{width:34px;height:34px;stroke:#d9b65c;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.at h3{font-size:22px;color:var(--head);line-height:1.15}
+.at p{margin:0;color:var(--muted);font-size:17px}
+.at .ir{margin-top:6px;color:var(--gold);font-weight:600;display:flex;align-items:center;gap:6px}
+.at .ir svg{width:16px;height:16px;fill:currentColor;transition:transform .25s}
+.at:hover .ir svg{transform:translateX(4px)}
+.at .num{position:absolute;right:16px;top:12px;font-family:Cinzel,serif;font-size:56px;color:var(--line);line-height:1}
+
+/* ---- mês ---- */
+.mes{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.mi{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);text-decoration:none;color:var(--ink)}
+.mi:hover{border-color:var(--gold)}
+.mi b{font-family:Cinzel,serif;font-size:22px;color:var(--gold);min-width:42px}
+.mi div{line-height:1.25}.mi small{display:block;color:var(--muted);font-size:14px}
+.mi.pub small{color:var(--gold)}
+.mi.passou{opacity:.55}
+
+.rev{opacity:0;transform:translateY(18px)}
+.rev.on{opacity:1;transform:none;transition:opacity .7s ease,transform .7s ease}
+
+@media(max-width:860px){.atalhos{grid-template-columns:minmax(0,1fr)}.at{grid-template-columns:auto minmax(0,1fr);column-gap:16px}.at .ic{grid-row:span 3}}
+@media(max-width:640px){.prox{grid-template-columns:auto minmax(0,1fr)}.prox .lado{grid-column:1/-1;justify-items:start;text-align:left}.dia{width:78px}.dia b{font-size:32px}}
+@media(prefers-reduced-motion:no-preference){
+  .ab .sol{animation:gira 160s linear infinite}@keyframes gira{to{rotate:360deg}}
+  .escudo:before{animation:pulsa 5s ease-in-out infinite}@keyframes pulsa{50%{opacity:.45;scale:1.08}}
+  .escudo{animation:surge 1.1s cubic-bezier(.2,.8,.2,1) both}@keyframes surge{from{opacity:0;scale:.86;filter:blur(6px)}}
+  .ab h1,.ab .lema,.acoes{animation:sobe .9s ease-out both}.ab h1{animation-delay:.35s}.ab .lema{animation-delay:.5s}.acoes{animation-delay:.65s}
+  @keyframes sobe{from{opacity:0;transform:translateY(16px)}}
+  .nota{animation:voa var(--t) linear var(--d) infinite}
+  @keyframes voa{0%{opacity:0;transform:translate(0,0) rotate(var(--r0))}12%{opacity:var(--o)}80%{opacity:var(--o)}100%{opacity:0;transform:translate(var(--dx),-115vh) rotate(var(--r1))}}
+  .faisca{animation:pisca var(--t) ease-in-out var(--d) infinite}@keyframes pisca{50%{opacity:1}}
+  .desca{animation:boia 2.4s ease-in-out infinite}@keyframes boia{50%{translate:-50% 6px}}
+}
+@media(prefers-reduced-motion:reduce){.rev{opacity:1;transform:none}.nota,.faisca{display:none}}
+</style>
+{% endblock %}
+{% block conteudo %}
+<section class="ab" aria-label="Abertura">
+  <svg class="sol" viewBox="-500 -500 1000 1000" aria-hidden="true">
+    <defs><linearGradient id="rg" x1="0" y1="0" x2="0" y2="-1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#d9b65c" stop-opacity=".5"/><stop offset="1" stop-color="#d9b65c" stop-opacity="0"/></linearGradient>
+    <radialGradient id="rf" r=".5"><stop offset=".08" stop-color="#d9b65c" stop-opacity=".55"/><stop offset="1" stop-color="#d9b65c" stop-opacity="0"/></radialGradient></defs>
+    <g id="raios"></g>
+  </svg>
+  <div class="brilho" id="brilho" aria-hidden="true"></div>
+  <div class="notas" id="notas" aria-hidden="true"></div>
+  <div class="centro">
+    <div class="escudo" id="escudo"><img src="assets/logo.jpg" alt="Brasão do {{ grupo }}: dois anjos tocando uma lira sob uma coroa"></div>
+    <h1>{{ grupo }}</h1>
+    <p class="lema">Repertórios, ensaios e a nossa biblioteca de cantos, <i>tudo num só lugar</i>, para servir bem à liturgia.</p>
+    <div class="acoes">
+      <a class="btn pri" href="missas.html">Missas do mês</a>
+      <a class="btn" href="biblioteca.html">Biblioteca de músicas</a>
+      <a class="btn" href="montar.html">Montar repertório</a>
+    </div>
+  </div>
+  <a class="desca" href="#comecar">Começar<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 11.5L2.5 6l1-1L8 9.5 12.5 5l1 1z"/></svg></a>
+</section>
+
+<section class="band" id="comecar" style="padding-top:0">
+  <div class="wrap">
+    <article class="prox rev" id="prox" aria-live="polite"></article>
+  </div>
+</section>
+
+<section class="band" style="padding-top:8px">
+  <div class="wrap">
+    <div class="st"><h2>Para onde você quer ir?</h2></div>
+    <div class="atalhos">
+      <a class="at rev" href="missas.html">
+        <span class="num" aria-hidden="true">I</span>
+        <span class="ic"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="7" width="24" height="21" rx="3"/><path d="M4 13h24M10 4v6M22 4v6"/><path d="M11 19h2M15 19h2M19 19h2M11 23h2M15 23h2"/></svg></span>
+        <h3>Missas do mês</h3>
+        <p>O calendário das celebrações e o repertório de cada missa, assim que for publicado.</p>
+        <span class="ir">Ver calendário <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 3l5 5-5 5-1-1 3.3-3.3H2V7.3h9.3L8 4z"/></svg></span>
+      </a>
+      <a class="at rev" href="biblioteca.html">
+        <span class="num" aria-hidden="true">II</span>
+        <span class="ic"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 6c0 0 2-2 6-2s6 2 6 2"/><path d="M9 6c-2 5-2 11 1 15M23 6c2 5 2 11-1 15"/><path d="M10 21h12l-1 4H11z"/><path d="M13 9v11M16 8v12M19 9v11"/><path d="M12 28h8"/></svg></span>
+        <h3>Biblioteca de músicas</h3>
+        <p>Cantos de cada momento da missa e dos tempos especiais, com links para ouvir no YouTube.</p>
+        <span class="ir">Abrir biblioteca <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 3l5 5-5 5-1-1 3.3-3.3H2V7.3h9.3L8 4z"/></svg></span>
+      </a>
+      <a class="at rev" href="montar.html">
+        <span class="num" aria-hidden="true">III</span>
+        <span class="ic"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 8h14M7 14h10M7 20h8"/><path d="M19 26l2-6 8-8a2.1 2.1 0 00-3-3l-8 8z"/><circle cx="4" cy="8" r=".5"/><circle cx="4" cy="14" r=".5"/><circle cx="4" cy="20" r=".5"/></svg></span>
+        <h3>Montar repertório</h3>
+        <p>Escolha os cantos momento a momento e gere a mensagem pronta para o grupo do WhatsApp.</p>
+        <span class="ir">Começar a montar <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 3l5 5-5 5-1-1 3.3-3.3H2V7.3h9.3L8 4z"/></svg></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:8px">
+  <div class="wrap">
+    <div class="st"><h2 id="tmes">Neste mês</h2><p><a href="missas.html">ver tudo</a></p></div>
+    <div class="mes rev" id="mes"></div>
+  </div>
+</section>
+{% endblock %}
+{% block script %}
+<script>
+{
+const A = Angelorum, esc = A.esc;
+const AG = {{ agenda_json | safe }};
+
+/* raios do sol atrás do escudo */
+let r = '<circle r="500" fill="url(#rf)"/>';
+for (let i = 0; i < 36; i++) { const a = i * 10, w = i % 2 ? 9 : 16; r += `<path d="M0 0L${-w} -500L${w} -500Z" fill="url(#rg)" transform="rotate(${a})" opacity="${i % 2 ? .55 : 1}"/>`; }
+document.getElementById('raios').innerHTML = r;
+
+/* notas musicais e faíscas */
+const reduzir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (!reduzir) {
+  const formas = ['M6 0v12.5A3.5 3 0 104 15V4l8-2v8.5a3.5 3 0 102 2.5V0z', 'M5 0v13a3.5 3 0 102 3V0z', 'M4 1l10-1v12a3.5 3 0 102 3V0'];
+  let n = '';
+  for (let i = 0; i < 16; i++) {
+    const s = 14 + Math.random() * 18;
+    n += `<svg class="nota" viewBox="0 0 20 22" width="${s}" height="${s * 1.1}" style="left:${Math.random() * 100}%;--t:${14 + Math.random() * 14}s;--d:${-Math.random() * 24}s;--dx:${(Math.random() - .5) * 160}px;--r0:${(Math.random() - .5) * 40}deg;--r1:${(Math.random() - .5) * 90}deg;--o:${.25 + Math.random() * .45}"><path d="${formas[i % formas.length]}"/></svg>`;
+  }
+  document.getElementById('notas').innerHTML = n;
+  let f = '';
+  for (let i = 0; i < 28; i++) f += `<span class="faisca" style="left:${Math.random() * 100}%;top:${Math.random() * 100}%;--t:${2.5 + Math.random() * 4}s;--d:${-Math.random() * 6}s"></span>`;
+  document.getElementById('brilho').innerHTML = f;
+
+  /* o escudo acompanha levemente o ponteiro */
+  const esc_ = document.getElementById('escudo'), ab = document.querySelector('.ab');
+  ab.addEventListener('pointermove', e => {
+    const b = ab.getBoundingClientRect(), x = (e.clientX - b.left) / b.width - .5, y = (e.clientY - b.top) / b.height - .5;
+    esc_.style.transform = `perspective(900px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg)`;
+  });
+  ab.addEventListener('pointerleave', () => { esc_.style.transform = ''; });
+}
+
+/* próxima missa */
+const hoje = A.hoje();
+const futuras = AG.filter(m => A.data(m.data) >= hoje);
+const prox = futuras[0];
+const box = document.getElementById('prox');
+if (prox) {
+  const d = A.data(prox.data), n = A.diasAte(prox.data);
+  const onde = [prox.local, prox.cidade].filter(Boolean).join(' · ');
+  box.innerHTML = `
+    <div class="dia" aria-hidden="true"><span>${A.MESES[d.getMonth()].slice(0, 3)}</span><b>${d.getDate()}</b><small>${A.DIAS[d.getDay()]}</small></div>
+    <div><div class="rot">Próxima missa</div><h2>${esc(prox.titulo)}</h2>
+      <div class="meta">${esc(prox.tempo)}${prox.horario ? ' · ' + esc(prox.horario) : ''}${onde ? ' · ' + esc(onde) : ''}</div>
+      ${prox.pagina ? '' : '<div class="naopub">Repertório ainda não publicado</div>'}</div>
+    <div class="lado"><span class="pill">${A.contagem(n)}</span>
+      ${prox.pagina ? `<a class="btn pri" href="${esc(prox.pagina)}">Abrir repertório</a>` : '<a class="btn" href="missas.html">Ver o mês</a>'}</div>`;
+} else {
+  box.innerHTML = '<div style="grid-column:1/-1" class="meta">Nenhuma missa futura cadastrada na agenda. <a href="missas.html">Ver missas anteriores</a></div>';
+}
+
+/* missas deste mês (ou do mês da próxima missa) */
+const ref = prox ? A.data(prox.data) : hoje;
+const doMes = AG.filter(m => { const d = A.data(m.data); return d.getMonth() === ref.getMonth() && d.getFullYear() === ref.getFullYear(); });
+document.getElementById('tmes').textContent = 'Em ' + A.MESES[ref.getMonth()];
+document.getElementById('mes').innerHTML = doMes.length ? doMes.map(m => {
+  const d = A.data(m.data);
+  return `<a class="mi${m.pagina ? ' pub' : ''}${d < hoje ? ' passou' : ''}" href="${m.pagina ? esc(m.pagina) : 'missas.html#m' + esc(m.data)}">
+    <b>${String(d.getDate()).padStart(2, '0')}</b><div>${esc(m.titulo)}<small>${m.pagina ? 'Repertório publicado' : 'Repertório ainda não publicado'}</small></div></a>`;
+}).join('') : '<div class="empty">Nenhuma missa cadastrada neste mês.</div>';
+
+/* revelar ao rolar */
+const io = new IntersectionObserver(es => es.forEach((e, i) => { if (e.isIntersecting) { setTimeout(() => e.target.classList.add('on'), i * 90); io.unobserve(e.target); } }), { threshold: .15 });
+document.querySelectorAll('.rev').forEach(el => io.observe(el));
+}
+</script>
+{% endblock %}

@@ -1,5 +1,13 @@
 # Formato dos dados
 
+O projeto usa três tipos de arquivo JSON em `data/`:
+
+1. **Repertório** (`missa-AAAA-MM-DD.json`) — uma missa e suas músicas. Descrito logo abaixo.
+2. **Agenda** (`agenda.json`) — as missas de cada mês. [Ir para a seção](#agenda-dataagendajson)
+3. **Biblioteca** (`biblioteca.json`) — músicas por momento e tempo litúrgico. [Ir para a seção](#biblioteca-databibliotecajson)
+
+## Repertório
+
 O repertório de cada missa é um arquivo JSON em `data/`. Ele é lido por `angelorum.dados.carregar()` e validado antes
 de qualquer saída ser gerada. O JSON Schema correspondente está em [`schema/repertorio.schema.json`](schema/repertorio.schema.json).
 
@@ -90,3 +98,71 @@ Os nomes em `cantores` são separados por **vírgula** e/ou pela palavra **" e "
 | Arquivo não existe | `[Errno 2] No such file or directory: 'data/x.json'` |
 
 Para conferir um arquivo sem gerar nada: `python -m angelorum validar -d data/arquivo.json`.
+
+> O botão **Copiar arquivo para publicar no site**, na página Montar repertório, gera um arquivo neste formato.
+> Música sem autor sai como `"Autor não informado"` e música sem link ganha um link de busca no YouTube, para o
+> arquivo passar na validação.
+
+## Agenda (`data/agenda.json`)
+
+JSON Schema: [`schema/agenda.schema.json`](schema/agenda.schema.json).
+
+| Campo | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `grupo` | texto | não | Padrão `"Ministério Angelorum"` |
+| `missas` | lista | **sim** | Uma entrada por missa; a ordem no arquivo não importa (o site ordena por data) |
+
+### `missas[]`
+
+| Campo | Tipo | Obrigatório | Exemplo | Observação |
+|---|---|---|---|---|
+| `data` | texto | **sim** | `"2026-12-20"` | AAAA-MM-DD. Uma missa por data. |
+| `titulo` | texto | **sim** | `"Missa do 4º Domingo do Advento"` | |
+| `tempo_liturgico` | texto | não | `"Quarto Domingo do Advento"` | |
+| `horario` | texto | não | `"8:30"` | Se faltar e houver repertório, vem do repertório |
+| `local` / `cidade` | texto | não | `"Paróquia São José Operário"` | Idem |
+| `repertorio` | texto | não | `"missa-2026-12-13.json"` | Arquivo em `data/`. **Sem este campo, o site mostra "Repertório ainda não publicado".** |
+
+Regras: a `data` da agenda precisa ser a mesma do `missa.data` do repertório apontado.
+
+Erros possíveis:
+
+| Situação | Mensagem |
+|---|---|
+| Data da agenda diferente da do repertório | `agenda.missas[2]: a data 2026-12-14 não bate com a do repertório missa-2026-12-13.json (2026-12-13)` |
+| Duas missas na mesma data | `A agenda tem duas missas na mesma data; …` |
+| Repertório apontado não existe | `[Errno 2] No such file or directory: …` |
+
+## Biblioteca (`data/biblioteca.json`)
+
+JSON Schema: [`schema/biblioteca.schema.json`](schema/biblioteca.schema.json).
+
+| Campo | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `momentos` | lista de textos | **sim** | Momentos da missa, na ordem da celebração. Definem os filtros e a numeração na biblioteca. |
+| `tempos` | lista | não | `{ "nome", "cor", "descricao" }`. `cor` é a cor litúrgica: `roxo`, `branco`, `vermelho`, `verde`, `azul`. |
+| `marcacoes_do_repertorio` | objeto | não | Título de uma música dos repertórios → tempos em que ela também deve aparecer. Ex.: `"Preparai o Caminho": ["Advento"]`. |
+| `ignorar_do_repertorio` | lista | não | Títulos dos repertórios que não entram na biblioteca. Ex.: `"Salmo Responsorial"`. |
+| `musicas` | lista | **sim** | Ver abaixo. |
+
+### `musicas[]`
+
+| Campo | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `titulo` | texto | **sim** | |
+| `autor` | texto | **sim** | |
+| `momentos` | lista | **sim** | Cada um precisa estar em `momentos` |
+| `tempos` | lista | não | Cada um precisa estar em `tempos` |
+| `links` | lista | não | `{ "rotulo", "url" }`, como no repertório. **Sem links, o site mostra "Buscar no YouTube".** |
+| `nota` | texto | não | Observação litúrgica ou prática |
+
+**As músicas dos repertórios publicados entram sozinhas** na biblioteca, com os links reais e a marca "Cantada pelo
+grupo em DD/MM". Não é preciso cadastrá-las de novo; se uma música cadastrada tiver o mesmo título (sem contar
+acentos e maiúsculas), as duas viram uma só.
+
+Erros possíveis:
+
+| Situação | Mensagem |
+|---|---|
+| Momento que não está na lista | `biblioteca.musicas[0]: momento desconhecido 'Abertura' (use um de biblioteca.momentos)` |
+| Tempo que não está na lista | `…: tempo desconhecido 'Natall' (use um de biblioteca.tempos)` |

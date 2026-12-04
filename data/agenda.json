@@ -1,0 +1,45 @@
+{
+  "$schema": "../docs/schema/agenda.schema.json",
+  "grupo": "Ministério Angelorum",
+  "missas": [
+    {
+      "data": "2026-12-06",
+      "titulo": "Missa do 2º Domingo do Advento",
+      "tempo_liturgico": "Segundo Domingo do Advento"
+    },
+    {
+      "data": "2026-12-08",
+      "titulo": "Solenidade da Imaculada Conceição",
+      "tempo_liturgico": "Advento · Solenidade"
+    },
+    {
+      "data": "2026-12-13",
+      "titulo": "Primeira Missa do Padre Gabriel",
+      "tempo_liturgico": "Terceiro Domingo do Advento",
+      "horario": "8:30",
+      "local": "Paróquia São José Operário",
+      "cidade": "Planaltina - GO",
+      "repertorio": "missa-2026-12-13.json"
+    },
+    {
+      "data": "2026-12-20",
+      "titulo": "Missa do 4º Domingo do Advento",
+      "tempo_liturgico": "Quarto Domingo do Advento"
+    },
+    {
+      "data": "2026-12-24",
+      "titulo": "Missa da Noite de Natal",
+      "tempo_liturgico": "Natal · Vigília"
+    },
+    {
+      "data": "2026-12-25",
+      "titulo": "Natal do Senhor",
+      "tempo_liturgico": "Natal · Solenidade"
+    },
+    {
+      "data": "2026-12-27",
+      "titulo": "Festa da Sagrada Família",
+      "tempo_liturgico": "Oitava do Natal"
+    }
+  ]
+}

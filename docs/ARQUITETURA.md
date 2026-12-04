@@ -6,26 +6,18 @@ módulo e o porquê de cada decisão técnica.
 ## 1. Fluxo completo
 
 ```
-                       ┌───────────────────────────────┐
-                       │ data/missa-2026-12-13.json    │  fonte única de verdade
-                       └──────────────┬────────────────┘
-                                      │ json.loads
-                                      ▼
-                       ┌───────────────────────────────┐
-                       │ dados.carregar()              │  valida campo a campo,
-                       │  → Repertorio (dataclasses)   │  levanta DadosInvalidos
-                       └──────┬─────────────────┬──────┘
-                              │                 │
-             ┌────────────────▼───┐         ┌───▼──────────────────────────┐
-             │ pdf.gerar_pdf()    │         │ site.gerar_site()            │
-             │                    │         │                              │
-             │ 1 QR SVG por música│         │ 1 logo PNG → JPEG base64     │
-             │ 2 logo PNG base64  │         │ 2 para_dict_site() → JSON    │
-             │ 3 Jinja2: pdf.html │         │ 3 Jinja2: site.html.j2       │
-             │ 4 Chromium → PDF   │         │ 4 grava dist/index.html      │
-             │ 5 reportlab: papel │         └──────────────────────────────┘
-             │ 6 pypdf: mescla    │
-             └────────────────────┘
+ data/missa-*.json ──► dados.carregar() ──► Repertorio ──────────────────────────► pdf.gerar_pdf() ─► PDF
+        ▲                                        ▲
+        │ "repertorio"                           │ (um por missa publicada)
+ data/agenda.json ────► catalogo.carregar_agenda() ──► Agenda ─────┐
+                                                                   │
+ data/biblioteca.json ► catalogo.carregar_biblioteca(…, agenda) ──► Biblioteca
+                         (cadastro + músicas dos repertórios)      │
+                                                                   ▼
+                                                     site.gerar_site(agenda, biblioteca, logo, dist/)
+                                                       ├─ Jinja2: templates/site/*.html.j2
+                                                       ├─ dados de cada página → JSON dentro de <script>
+                                                       └─ static/ (css, js) + logo.jpg → dist/assets/
 ```
 
 ## 2. Módulos
@@ -49,6 +41,23 @@ módulo e o porquê de cada decisão técnica.
 - **`para_dict_site(rep)`** gera o formato compacto que o JavaScript do site consome (chaves curtas: `talvez`, `nota`,
   `vozes`), mantendo o template independente do formato do arquivo de dados.
 
+### `src/angelorum/catalogo.py` — agenda e biblioteca
+
+- **`carregar_agenda(caminho)`** lê `agenda.json`, valida cada missa e, quando ela tem `"repertorio"`, carrega o
+  repertório com `dados.carregar()`. Confere se a data da agenda é a mesma do repertório (erro claro se não for),
+  completa horário/local que a agenda não informou, ordena por data e recusa duas missas na mesma data.
+- **`carregar_biblioteca(caminho, agenda)`** monta a biblioteca em duas passagens:
+  1. músicas de todos os repertórios publicados, com os **links reais**; o momento vira o "momento base"
+     (`Comunhão II` → `Comunhão`), os tempos vêm de `marcacoes_do_repertorio`, e títulos em `ignorar_do_repertorio`
+     (o "Salmo Responsorial" genérico) ficam de fora; a mesma música em duas missas vira uma entrada só, com as duas
+     datas em `cantada_em`;
+  2. músicas cadastradas; se o título já veio de um repertório (comparação sem acento, caixa ou pontuação), só
+     soma momentos/tempos/nota; senão entra nova — e, sem `links`, recebe um **link de busca no YouTube**
+     (`busca=True`), para o site deixar claro que ainda não é uma gravação escolhida.
+- Todo momento e tempo citado precisa existir nas listas `momentos` e `tempos`; um erro de digitação é recusado com
+  a música e o nome errado na mensagem.
+- `agenda_para_site()` e `biblioteca_para_site()` geram o JSON compacto que as páginas usam.
+
 ### `src/angelorum/pdf.py` — PDF
 
 1. `qr_svg_b64(url)` — QR code em **SVG** (`qrcode.image.svg.SvgPathImage`, sem borda), codificado em base64.
@@ -69,12 +78,21 @@ teriam de ser reimplementados à mão. Mesclar um papel por baixo mantém as dua
 
 ### `src/angelorum/site.py` — site
 
-- `logo_jpeg_b64()` reduz a logo para no máximo 600 px e converte para JPEG qualidade 88 (≈90 KB). O fundo da logo
-  já é pergaminho, então a transparência do PNG não faz falta.
-- `json_para_script()` serializa os dados e troca `</` por `<\/`, para que um texto como `</script>` dentro de um
-  título não feche a tag.
-- `renderizar_site()` passa para o template: o repertório (para o texto fixo), a logo, o JSON, o destaque litúrgico e a
-  data por extenso ("13 de dezembro de 2026", com meses em português sem depender do *locale* do sistema).
+- `MENU` define as quatro entradas da navegação (rótulo longo para o computador, curto para a barra do celular).
+- `renderizar_paginas(agenda, biblioteca)` devolve `{caminho: HTML}` para `index.html`, `missas.html`,
+  `biblioteca.html`, `montar.html` e um `repertorio/AAAA-MM-DD.html` por missa publicada. Cada página recebe `raiz`
+  (`""` ou `"../"`) para os caminhos relativos funcionarem tanto no disco quanto no GitHub Pages.
+- `gerar_site(...)` grava as páginas, apaga páginas de repertório antigas (uma missa pode ter saído da agenda), copia
+  `angelorum.css`/`angelorum.js` e grava a logo como JPEG (`logo_jpeg()`, ≈90 KB).
+- `json_para_script()` serializa os dados trocando `</` por `<\/`.
+
+### `src/angelorum/templates/static/angelorum.js` — funções do navegador
+
+Objeto global `Angelorum` usado por todas as páginas: `esc()` (escapar texto), datas locais (`data`, `hoje`,
+`diasAte`, `contagem`), `ler`/`gravar` no `localStorage` com `try/catch`, `toast()`, `copiar()` para a área de
+transferência, `links()` (botões ▶ Ouvir / Buscar no YouTube) e o **rascunho** do Montar repertório
+(`rascunho()`, `salvarRascunho()`, `adicionarAoRascunho()`), que também é usado pela biblioteca e pela página de
+repertório.
 
 ### `src/angelorum/__main__.py` — linha de comando
 
@@ -91,7 +109,13 @@ teriam de ser reimplementados à mão. Mesclar um papel por baixo mantém as dua
 |---|---|
 | `pdf.html.j2` | estrutura do PDF: cabeçalho, quadros, lista de músicas, rodapé |
 | `pdf.css` | estilo de impressão em mm/pt, `@page` A4, `break-inside: avoid` |
-| `site.html.j2` | página do site; HTML, CSS e JavaScript juntos, para gerar um arquivo único |
+| `site/base.html.j2` | molde comum: `<head>`, menu (com ícones para o celular), rodapé, scripts |
+| `site/inicio.html.j2` | início animado, próxima missa, atalhos, missas do mês |
+| `site/missas.html.j2` | calendário e cartões das missas |
+| `site/biblioteca.html.j2` | filtros, busca e lista de músicas |
+| `site/montar.html.j2` | editor do repertório, prévia, mensagem do WhatsApp e JSON |
+| `site/repertorio.html.j2` | página de um repertório publicado |
+| `static/angelorum.css` · `static/angelorum.js` | estilo e funções compartilhados |
 
 ## 3. Decisões e alternativas consideradas
 
@@ -101,8 +125,11 @@ teriam de ser reimplementados à mão. Mesclar um papel por baixo mantém as dua
 | HTML + CSS + Chromium para o PDF | Só reportlab (desenho por coordenadas) | Grid, quebra de página e tipografia saem prontos do CSS; o mesmo vocabulário visual do site. |
 | QR code em SVG | PNG | Nitidez em qualquer impressora e arquivo menor. |
 | Papel mesclado com pypdf | `@page { margin: 0 }` | Mantém o rodapé numerado nativo do Chromium. |
-| Site em um único arquivo | Site com pasta de assets | Pode ser mandado no WhatsApp, aberto offline ou publicado sem configuração. |
-| JavaScript puro | React/Vue | ~60 linhas de lógica; uma biblioteca só aumentaria o arquivo. |
+| Site estático multipágina com `assets/` compartilhado (v1.1) | Um único HTML (v1.0) ou aplicativo com servidor | Com cinco páginas, repetir CSS, JS e logo em cada uma pesaria; um site estático continua abrindo do disco e no GitHub Pages sem configuração. |
+| Uma página por repertório | Repertórios carregados por `fetch()` | `fetch()` de arquivos locais é bloqueado quando o site é aberto direto do disco. |
+| Montar repertório gera mensagem e JSON | Salvar direto no GitHub pelo navegador | Exigiria login/token do GitHub dentro do site; copiar e colar mantém o site sem credenciais. |
+| Link de busca para músicas sem gravação | Escolher um vídeo qualquer | Um vídeo escolhido sem ouvir pode ser a versão errada; a busca é honesta e o grupo fixa a gravação depois. |
+| JavaScript puro | React/Vue | A lógica de cada página cabe em poucas centenas de linhas; uma biblioteca só aumentaria o peso. |
 | `localStorage` com `try/catch` | Cookies / servidor | Preferência é individual de cada cantor; nada precisa ser compartilhado. |
 | Jinja2 com `autoescape` | f-strings | Escapa automaticamente `&`, `<`, aspas em títulos e nomes. |
 
@@ -120,9 +147,12 @@ teriam de ser reimplementados à mão. Mesclar um papel por baixo mantém as dua
 
 ## 5. Pontos de extensão
 
-- **Nova missa:** novo arquivo em `data/`, rodar com `-d` (ver `GUIA-DE-USO.md`).
+- **Nova missa:** montar no site (Montar repertório), salvar o JSON em `data/` e apontar a missa da agenda para ele
+  (ver `GUIA-DE-USO.md`).
+- **Nova página:** criar `templates/site/<nome>.html.j2` estendendo `base.html.j2`, incluir em `MENU` e em
+  `renderizar_paginas()`.
 - **Outra logo/grupo:** `-l` e o campo `grupo` no JSON.
 - **Novo formato de saída:** criar `src/angelorum/<formato>.py` com uma função `gerar_<formato>(rep, logo, saida)` e
   adicionar o comando em `__main__.py`; os dados já chegam validados.
-- **Cores:** variáveis CSS no topo de `pdf.css` e de `site.html.j2`, e as constantes `COR_PAPEL`/`COR_MOLDURA` em
-  `pdf.py`.
+- **Cores:** variáveis CSS no topo de `pdf.css` e de `static/angelorum.css`, e as constantes `COR_PAPEL`/`COR_MOLDURA`
+  em `pdf.py`.

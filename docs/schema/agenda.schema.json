@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Diego-Carvalho-1901/Angelorum/docs/schema/agenda.schema.json",
+  "title": "Agenda de missas — Ministério Angelorum",
+  "description": "Formato de data/agenda.json. Ver docs/FORMATO-DOS-DADOS.md.",
+  "type": "object",
+  "required": ["missas"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "grupo": { "type": "string", "default": "Ministério Angelorum" },
+    "missas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["data", "titulo"],
+        "properties": {
+          "data": { "type": "string", "format": "date", "description": "AAAA-MM-DD; uma missa por data" },
+          "titulo": { "type": "string", "examples": ["Missa do 4º Domingo do Advento"] },
+          "tempo_liturgico": { "type": "string", "examples": ["Quarto Domingo do Advento"] },
+          "horario": { "type": "string", "examples": ["8:30"] },
+          "local": { "type": "string" },
+          "cidade": { "type": "string" },
+          "repertorio": { "type": "string", "description": "Arquivo do repertório em data/ (ex.: missa-2026-12-13.json). Sem ele, o site mostra \"Repertório ainda não publicado\"." }
+        }
+      }
+    }
+  }
+}

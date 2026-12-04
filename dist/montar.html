@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montar repertório · Ministério Angelorum</title>
+<meta name="description" content="Repertórios, biblioteca de músicas e agenda de missas do Ministério Angelorum.">
+<link rel="icon" href="assets/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/angelorum.css">
+<style>
+.lay{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:28px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card>h2{font-size:22px;color:var(--head);margin-bottom:12px}
+.campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.campos .l2{grid-column:1/-1}
+.base{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.base select{width:auto;flex:1;min-width:200px}
+.slots{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:12px}
+.slot{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--panel);display:grid;gap:10px}
+.slot.vazio{border-style:dashed}
+.sl1{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center}
+.sl1 .no{width:40px;height:40px;font-size:13px}
+.mv{display:flex;gap:4px}
+.mv button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.mv button:hover{border-color:var(--gold)}
+.mv button svg{width:14px;height:14px;fill:currentColor}
+.mv button[disabled]{opacity:.3;cursor:default}
+.livre{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.livre .l2{grid-column:1/-1}
+.sl3{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.sl3 .links{margin:0}
+.sl3 .links a{min-height:38px;font-size:15px}
+.addm{margin-top:12px;width:100%}
+.prev{position:sticky;top:80px;display:grid;gap:14px}
+.folha{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 16px 36px #1d2b4512;max-height:60vh;overflow:auto}
+.folha .k{color:var(--gold);font-style:italic;font-size:15px}
+.folha h3{font-size:22px;color:var(--head);line-height:1.15;margin:2px 0}
+.folha .meta{color:var(--muted);font-size:15px}
+.folha ol{list-style:none;padding:0;margin:14px 0 0;border-top:1px solid var(--line)}
+.folha li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.folha li .no{width:30px;height:30px;font-size:11px}
+.folha li .mo{font-size:14px}
+.folha li b{font-family:Cinzel,serif;font-weight:600;color:var(--head);font-size:16px;display:block;line-height:1.25}
+.folha li span.au{font-size:15px}
+.folha li.falta b{color:var(--muted);font-family:"EB Garamond",serif;font-style:italic;font-weight:400}
+.acoes{display:grid;gap:8px}
+.falt{font-size:15px;color:var(--rose)}
+details{border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--panel)}
+summary{cursor:pointer;min-height:32px;color:var(--head);font-weight:600}
+pre{white-space:pre-wrap;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;margin:10px 0 0;max-height:260px;overflow:auto;background:var(--soft);padding:10px;border-radius:10px}
+.dica{font-size:15px;color:var(--muted);margin:0}
+.dica code{font-size:14px}
+@media(max-width:900px){.lay{grid-template-columns:minmax(0,1fr)}.prev{position:static}.folha{max-height:none}}
+@media(max-width:520px){.campos,.livre{grid-template-columns:minmax(0,1fr)}.sl1{grid-template-columns:minmax(0,1fr) auto}.sl1 .no{display:none}}
+</style>
+</head>
+<body class="pg-montar">
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="assets/logo.jpg" alt=""><span>Ministério Angelorum</span></a>
+    <ul>
+      <li><a class="lk" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5"/></svg><span class="lg">Início</span><span class="ct" aria-hidden="true">Início</span></a></li>
+      <li><a class="lk" href="missas.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="lg">Missas do mês</span><span class="ct" aria-hidden="true">Missas</span></a></li>
+      <li><a class="lk" href="biblioteca.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span class="lg">Biblioteca</span><span class="ct" aria-hidden="true">Biblioteca</span></a></li>
+      <li><a class="lk" href="montar.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M4 12h7M4 18h5"/><path d="M14 20l1.5-4.5L21 10a1.6 1.6 0 00-2.3-2.3L13.2 13.2z"/></svg><span class="lg">Montar repertório</span><span class="ct" aria-hidden="true">Montar</span></a></li>
+    </ul>
+  </div>
+</header>
+<main>
+<section class="ph band">
+  <div class="wrap">
+    <div class="kick">Personalização</div>
+    <h1>Montar repertório</h1>
+    <p>Escolha os cantos momento a momento, com as sugestões da biblioteca para o tempo litúrgico. Quando terminar, copie a mensagem pronta para o grupo ou o arquivo para publicar no site.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap lay">
+    <div>
+      <div class="card">
+        <h2>A missa</h2>
+        <div class="campos">
+          <label class="f l2">Título<input id="f-titulo" placeholder="Ex.: Missa do 4º Domingo do Advento"></label>
+          <label class="f">Data<input id="f-data" type="date"></label>
+          <label class="f">Tempo litúrgico<input id="f-tempo" list="tempos" placeholder="Ex.: Quarto Domingo do Advento"></label>
+          <label class="f">Horário da missa<input id="f-horario" placeholder="Ex.: 8:30"></label>
+          <label class="f">Chegada do grupo<input id="f-chegada" placeholder="Ex.: 7:30"></label>
+          <label class="f">Local<input id="f-local" placeholder="Ex.: Paróquia São José Operário"></label>
+          <label class="f">Cidade<input id="f-cidade" placeholder="Ex.: Planaltina - GO"></label>
+        </div>
+        <datalist id="tempos"></datalist>
+        <div class="base">
+          <label for="f-base" class="sr">Usar um repertório publicado como base</label>
+          <select id="f-base"><option value="">Partir de um repertório publicado…</option></select>
+          <button class="btn sm" type="button" id="usar">Usar como base</button>
+          <button class="btn sm ghost" type="button" id="limpar">Começar do zero</button>
+        </div>
+      </div>
+      <ol class="slots" id="slots"></ol>
+      <button class="btn addm" type="button" id="addm"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 2h2v5h5v2H9v5H7V9H2V7h5z"/></svg>Adicionar momento</button>
+    </div>
+    <aside class="prev" aria-label="Prévia do repertório">
+      <div class="folha" id="folha"></div>
+      <div class="acoes">
+        <div class="falt" id="falt" aria-live="polite"></div>
+        <button class="btn pri" type="button" id="cp-zap"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 1h8a2 2 0 012 2v8h-2V3H5zM2 5h8a1 1 0 011 1v8a1 1 0 01-1 1H2a1 1 0 01-1-1V6a1 1 0 011-1zm1 2v6h6V7z"/></svg>Copiar mensagem para o WhatsApp</button>
+        <button class="btn" type="button" id="cp-json"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 1h8a2 2 0 012 2v8h-2V3H5zM2 5h8a1 1 0 011 1v8a1 1 0 01-1 1H2a1 1 0 01-1-1V6a1 1 0 011-1zm1 2v6h6V7z"/></svg>Copiar arquivo para publicar no site</button>
+        <details><summary>Ver a mensagem do WhatsApp</summary><pre id="zap"></pre></details>
+        <p class="dica">O rascunho fica salvo neste navegador. Para publicar no site, salve o arquivo copiado em <code>data/missa-AAAA-MM-DD.json</code>, aponte a missa para ele em <code>data/agenda.json</code> e rode <code>python -m angelorum site</code>.</p>
+      </div>
+    </aside>
+  </div>
+</section>
+</main>
+<footer class="ft band">
+  <b>Ministério Angelorum</b><br>Música litúrgica a serviço da celebração
+  <nav aria-label="Rodapé"><a href="index.html">Início</a><a href="missas.html">Missas do mês</a><a href="biblioteca.html">Biblioteca</a><a href="montar.html">Montar repertório</a></nav>
+</footer>
+<script src="assets/angelorum.js"></script>
+<script>
+{
+const A = Angelorum, esc = A.esc;
+const B = {"momentos": ["Entrada", "Ato Penitencial", "Música para a Vela", "Glória", "Salmo", "Aclamação ao Evangelho", "Ofertório", "Santo", "Doxologia", "Pai Nosso", "Cordeiro de Deus", "Comunhão", "Pós-Comunhão", "Canto Final"], "tempos": [{"nome": "Advento", "cor": "roxo", "descricao": "As quatro semanas de preparação para o Natal"}, {"nome": "Natal", "cor": "branco", "descricao": "Da Noite de Natal ao Batismo do Senhor"}, {"nome": "Quaresma", "cor": "roxo", "descricao": "Da Quarta-feira de Cinzas à Quinta-feira Santa"}, {"nome": "Semana Santa", "cor": "vermelho", "descricao": "Ramos, Tríduo Pascal"}, {"nome": "Páscoa", "cor": "branco", "descricao": "Do Domingo da Ressurreição a Pentecostes"}, {"nome": "Pentecostes", "cor": "vermelho", "descricao": "Vinda do Espírito Santo"}, {"nome": "Nossa Senhora", "cor": "azul", "descricao": "Solenidades e festas marianas"}, {"nome": "Adoração", "cor": "branco", "descricao": "Corpus Christi, bênção e adoração ao Santíssimo"}], "musicas": [{"id": 0, "titulo": "Eis que de Longe vem o Senhor", "autor": "Edições CNBB", "momentos": ["Entrada"], "tempos": ["Advento"], "links": [["Gravação de referência", "https://youtu.be/T4PE1CFV0Y4?is=2TRRwJYpPRaGDR45"], ["Versão mais fácil, para aprender a melodia", "https://youtu.be/6ALEcYYkwHM?is=sZX1pelY36V7gMxW"]], "busca": false, "nota": null, "cantada": ["13/12"]}, {"id": 1, "titulo": "Kyrie Eleison", "autor": "Henryk Jan Botor", "momentos": ["Ato Penitencial"], "tempos": [], "links": [["Ouvir", "https://www.youtube.com/watch?v=IOlgJpiCbpU"]], "busca": false, "nota": null, "cantada": ["13/12"]}, {"id": 2, "titulo": "Acendamos a Lamparina", "autor": "Coro Paulus", "momentos": ["Música para a Vela"], "tempos": ["Advento"], "links": [["Ouvir", "https://youtu.be/kziGYp54DlA?si=8y--lXkbUr4SwpHj"]], "busca": false, "nota": null, "cantada": ["13/12"]}, {"id": 3, "titulo": "Aleluia — Cantico dell'Agnello", "autor": "Mons. Marco Frisina", "momentos": ["Aclamação ao Evangelho"], "tempos": [], "links": [["Ouvir", "https://www.youtube.com/watch?v=JhBTCfEG8nk"]], "busca": false, "nota": null, "cantada": ["13/12"]}, {"id": 4, "titulo": "Que Poderei Retribuir ao Senhor", "autor": "Pe. José Weber", "momentos": ["Ofertório"], "tempos": [], "links": [["Ouvir", "https://www.youtube.com/watch?v=aN8RNJKA4LU"]], "busca": false, "nota": null, "cantada": ["13/12"]}, {"id": 5, "titulo": "Santo, Santo, Santo é o Senhor", "autor": "Marcela Buback · adaptação litúrgica", "momentos": ["Santo"], "tempos": [], "links": [["Ouvir", "https://www.youtube.com/watch?v=U0DaSk4SyWE"]], "busca": false, "nota": null, "cantada": ["13/12"]}, {"id": 6, "titulo": "Amém", "autor": "Melodia mais conhecida", "momentos": ["Doxologia"], "tempos": [], "links": [["Ver no Instagram", "https://www.instagram.com/reel/Df0meGcONfO/?vrfl=MTdxdHZpaXZ6ZHliZA=="]], "busca": false, "nota": null, "cantada": ["13/12"]}, {"id": 7, "titulo": "Pater Noster", "autor": "Canto gregoriano", "momentos": ["Pai Nosso"], "tempos": [], "links": [["Ouvir", "https://youtu.be/3ekpADUz79Q?si=UZnkDUyyWPO6QdWW"]], "busca": false, "nota": null, "cantada": ["13/12"]}, {"id": 8, "titulo": "Cordeiro de Deus", "autor": "Fr. Joel Postma", "momentos": ["Cordeiro de Deus"], "tempos": [], "links": [["Ouvir", "https://www.youtube.com/watch?v=C_l0w3v8yd4"]], "busca": false, "nota": null, "cantada": ["13/12"]}, {"id": 9, "titulo": "Ó Hóstia Santa", "autor": "Mons. Marco Frisina", "momentos": ["Comunhão"], "tempos": ["Adoração"], "links": [["Ouvir", "https://www.youtube.com/watch?v=Tn5M-ZkTwiU"]], "busca": false, "nota": null, "cantada": ["13/12"]}, {"id": 10, "titulo": "Tarde te Amei", "autor": "Ir. Kelly Patrícia", "momentos": ["Comunhão"], "tempos": [], "links": [["Ouvir", "https://www.youtube.com/watch?v=qthiSehqQPs"]], "busca": false, "nota": null, "cantada": ["13/12"]}, {"id": 11, "titulo": "Anima Christi", "autor": "Mons. Marco Frisina", "momentos": ["Pós-Comunhão"], "tempos": ["Adoração"], "links": [["Ouvir", "https://youtu.be/fxK9f9W3i70?si=OgMjsZNylp_jwpXy"]], "busca": false, "nota": null, "cantada": ["13/12"]}, {"id": 12, "titulo": "Preparai o Caminho", "autor": "Mons. Jonas Abib", "momentos": ["Canto Final"], "tempos": ["Advento"], "links": [["Ouvir", "https://www.youtube.com/watch?v=tcD5eN9FePo"]], "busca": false, "nota": null, "cantada": ["13/12"]}, {"id": 13, "titulo": "Kyrie — Missa de Angelis", "autor": "Canto gregoriano (Missa VIII)", "momentos": ["Ato Penitencial"], "tempos": [], "links": [["Buscar no YouTube", "https://www.youtube.com/results?search_query=Kyrie+%E2%80%94+Missa+de+Angelis+Canto+gregoriano+%28Missa+VIII%29"]], "busca": true, "nota": null, "cantada": []}, {"id": 14, "titulo": "Gloria — Missa de Angelis", "autor": "Canto gregoriano (Missa VIII)", "momentos": ["Glória"], "tempos": [], "links": [["Buscar no YouTube", "https://www.youtube.com/results?search_query=Gloria+%E2%80%94+Missa+de+Angelis+Canto+gregoriano+%28Missa+VIII%29"]], "busca": true, "nota": "Não se canta o Glória nos domingos do Advento e da Quaresma.", "cantada": []}, {"id": 15, "titulo": "Sanctus — Missa de Angelis", "autor": "Canto gregoriano (Missa VIII)", "momentos": ["Santo"], "tempos": [], "links": [["Buscar no YouTube", "https://www.youtube.com/results?search_query=Sanctus+%E2%80%94+Missa+de+Angelis+Canto+gregoriano+%28Missa+VIII%29"]], "busca": true, "nota": null, "cantada": []}, {"id": 16, "titulo": "Agnus Dei — Missa de Angelis", "autor": "Canto gregoriano (Missa VIII)", "momentos": ["Cordeiro de Deus"], "tempos": [], "links": [["Buscar no YouTube", "https://www.youtube.com/results?search_query=Agnus+Dei+%E2%80%94+Missa+de+Angelis+Canto+gregoriano+%28Missa+VIII%29"]], "busca": true, "nota": null, "cantada": []}, {"id": 17, "titulo": "Rorate Caeli", "autor": "Canto gregoriano", "momentos": ["Entrada", "Comunhão"], "tempos": ["Advento"], "links": [["Buscar no YouTube", "https://www.youtube.com/results?search_query=Rorate+Caeli+Canto+gregoriano"]], "busca": true, "nota": null, "cantada": []}, {"id": 18, "titulo": "Veni, Veni, Emmanuel", "autor": "Hino tradicional", "momentos": ["Entrada", "Canto Final"], "tempos": ["Advento"], "links": [["Buscar no YouTube", "https://www.youtube.com/results?search_query=Veni%2C+Veni%2C+Emmanuel+Hino+tradicional"]], "busca": true, "nota": null, "cantada": []}, {"id": 19, "titulo": "Alma Redemptoris Mater", "autor": "Antífona mariana · canto gregoriano", "momentos": ["Canto Final"], "tempos": ["Advento", "Natal", "Nossa Senhora"], "links": [["Buscar no YouTube", "https://www.youtube.com/results?search_query=Alma+Redemptoris+Mater+Ant%C3%ADfona+mariana+%C2%B7+canto+gregoriano"]], "busca": true, "nota": null, "cantada": []}, {"id": 20, "titulo": "Adeste Fideles", "autor": "Hino tradicional (séc. XVIII)", "momentos": ["Entrada", "Canto Final"], "tempos": ["Natal"], "links": [["Buscar no YouTube", "https://www.youtube.com/results?search_query=Adeste+Fideles+Hino+tradicional+%28s%C3%A9c.+XVIII%29"]], "busca": true, "nota": null, "cantada": []}, {"id": 21, "titulo": "Noite Feliz", "autor": "Franz Xaver Gruber", "momentos": ["Comunhão", "Canto Final"], "tempos": ["Natal"], "links": [["Buscar no YouTube", "https://www.youtube.com/results?search_query=Noite+Feliz+Franz+Xaver+Gruber"]], "busca": true, "nota": null, "cantada": []}, {"id": 22, "titulo": "Attende Domine", "autor": "Canto gregoriano", "momentos": ["Entrada", "Ato Penitencial"], "tempos": ["Quaresma"], "links": [["Buscar no YouTube", "https://www.youtube.com/results?search_query=Attende+Domine+Canto+gregoriano"]], "busca": true, "nota": null, "cantada": []}, {"id": 23, "titulo": "Parce Domine", "autor": "Canto gregoriano", "momentos": ["Ato Penitencial"], "tempos": ["Quaresma"], "links": [["Buscar no YouTube", "https://www.youtube.com/results?search_query=Parce+Domine+Canto+gregoriano"]], "busca": true, "nota": null, "cantada": []}, {"id": 24, "titulo": "Stabat Mater", "autor": "Sequência · canto gregoriano", "momentos": ["Pós-Comunhão"], "tempos": ["Quaresma", "Semana Santa", "Nossa Senhora"], "links": [["Buscar no YouTube", "https://www.youtube.com/results?search_query=Stabat+Mater+Sequ%C3%AAncia+%C2%B7+canto+gregoriano"]], "busca": true, "nota": null, "cantada": []}, {"id": 25, "titulo": "Ubi Caritas", "autor": "Canto gregoriano", "momentos": ["Ofertório"], "tempos": ["Semana Santa"], "links": [["Buscar no YouTube", "https://www.youtube.com/results?search_query=Ubi+Caritas+Canto+gregoriano"]], "busca": true, "nota": "Tradicional na Missa da Ceia do Senhor (Quinta-feira Santa).", "cantada": []}, {"id": 26, "titulo": "Pange Lingua", "autor": "São Tomás de Aquino · canto gregoriano", "momentos": ["Pós-Comunhão"], "tempos": ["Semana Santa", "Adoração"], "links": [["Buscar no YouTube", "https://www.youtube.com/results?search_query=Pange+Lingua+S%C3%A3o+Tom%C3%A1s+de+Aquino+%C2%B7+canto+gregoriano"]], "busca": true, "nota": null, "cantada": []}, {"id": 27, "titulo": "Victimae Paschali Laudes", "autor": "Sequência pascal · canto gregoriano", "momentos": ["Aclamação ao Evangelho"], "tempos": ["Páscoa"], "links": [["Buscar no YouTube", "https://www.youtube.com/results?search_query=Victimae+Paschali+Laudes+Sequ%C3%AAncia+pascal+%C2%B7+canto+gregoriano"]], "busca": true, "nota": "Sequência cantada antes do Aleluia no Domingo de Páscoa.", "cantada": []}, {"id": 28, "titulo": "Regina Caeli", "autor": "Antífona mariana · canto gregoriano", "momentos": ["Canto Final"], "tempos": ["Páscoa", "Nossa Senhora"], "links": [["Buscar no YouTube", "https://www.youtube.com/results?search_query=Regina+Caeli+Ant%C3%ADfona+mariana+%C2%B7+canto+gregoriano"]], "busca": true, "nota": null, "cantada": []}, {"id": 29, "titulo": "Veni Creator Spiritus", "autor": "Hino · canto gregoriano", "momentos": ["Entrada", "Canto Final"], "tempos": ["Pentecostes"], "links": [["Buscar no YouTube", "https://www.youtube.com/results?search_query=Veni+Creator+Spiritus+Hino+%C2%B7+canto+gregoriano"]], "busca": true, "nota": null, "cantada": []}, {"id": 30, "titulo": "Veni Sancte Spiritus", "autor": "Sequência · canto gregoriano", "momentos": ["Aclamação ao Evangelho"], "tempos": ["Pentecostes"], "links": [["Buscar no YouTube", "https://www.youtube.com/results?search_query=Veni+Sancte+Spiritus+Sequ%C3%AAncia+%C2%B7+canto+gregoriano"]], "busca": true, "nota": "Sequência de Pentecostes, cantada antes do Aleluia.", "cantada": []}, {"id": 31, "titulo": "Salve Regina", "autor": "Antífona mariana · canto gregoriano", "momentos": ["Canto Final"], "tempos": ["Nossa Senhora"], "links": [["Buscar no YouTube", "https://www.youtube.com/results?search_query=Salve+Regina+Ant%C3%ADfona+mariana+%C2%B7+canto+gregoriano"]], "busca": true, "nota": null, "cantada": []}, {"id": 32, "titulo": "Ave Maria", "autor": "Franz Schubert", "momentos": ["Pós-Comunhão", "Canto Final"], "tempos": ["Nossa Senhora"], "links": [["Buscar no YouTube", "https://www.youtube.com/results?search_query=Ave+Maria+Franz+Schubert"]], "busca": true, "nota": null, "cantada": []}, {"id": 33, "titulo": "Panis Angelicus", "autor": "César Franck", "momentos": ["Comunhão"], "tempos": ["Adoração"], "links": [["Buscar no YouTube", "https://www.youtube.com/results?search_query=Panis+Angelicus+C%C3%A9sar+Franck"]], "busca": true, "nota": null, "cantada": []}, {"id": 34, "titulo": "Ave Verum Corpus", "autor": "W. A. Mozart", "momentos": ["Comunhão", "Pós-Comunhão"], "tempos": ["Adoração"], "links": [["Buscar no YouTube", "https://www.youtube.com/results?search_query=Ave+Verum+Corpus+W.+A.+Mozart"]], "busca": true, "nota": null, "cantada": []}, {"id": 35, "titulo": "Adoro Te Devote", "autor": "São Tomás de Aquino · canto gregoriano", "momentos": ["Comunhão"], "tempos": ["Adoração"], "links": [["Buscar no YouTube", "https://www.youtube.com/results?search_query=Adoro+Te+Devote+S%C3%A3o+Tom%C3%A1s+de+Aquino+%C2%B7+canto+gregoriano"]], "busca": true, "nota": null, "cantada": []}, {"id": 36, "titulo": "O Salutaris Hostia", "autor": "São Tomás de Aquino · canto gregoriano", "momentos": ["Comunhão"], "tempos": ["Adoração"], "links": [["Buscar no YouTube", "https://www.youtube.com/results?search_query=O+Salutaris+Hostia+S%C3%A3o+Tom%C3%A1s+de+Aquino+%C2%B7+canto+gregoriano"]], "busca": true, "nota": null, "cantada": []}, {"id": 37, "titulo": "Tantum Ergo", "autor": "São Tomás de Aquino · canto gregoriano", "momentos": ["Pós-Comunhão"], "tempos": ["Adoração"], "links": [["Buscar no YouTube", "https://www.youtube.com/results?search_query=Tantum+Ergo+S%C3%A3o+Tom%C3%A1s+de+Aquino+%C2%B7+canto+gregoriano"]], "busca": true, "nota": null, "cantada": []}]};
+const PUB = [{"missa": {"data": "2026-12-13", "titulo": "Primeira Missa do Padre Gabriel"}, "ensaios": [{"data": "05/12", "nome": "Ensaio", "local": "Paróquia São Sebastião", "horario": "A definir"}, {"data": "Durante a semana", "nome": "Ensaio", "local": "Paróquia São Sebastião", "horario": "A definir"}, {"data": "12/12", "nome": "Ensaio final", "local": "Paróquia São Sebastião", "horario": "A definir"}], "cantores": ["Laura", "Brenda", "Deniele", "Danyele", "Márcio", "Diego"], "rep": [{"momento": "Entrada", "titulo": "Eis que de Longe vem o Senhor", "autor": "Edições CNBB", "talvez": false, "nota": null, "links": [["Gravação de referência", "https://youtu.be/T4PE1CFV0Y4?is=2TRRwJYpPRaGDR45"], ["Versão mais fácil, para aprender a melodia", "https://youtu.be/6ALEcYYkwHM?is=sZX1pelY36V7gMxW"]], "vozes": {}}, {"momento": "Ato Penitencial", "titulo": "Kyrie Eleison", "autor": "Henryk Jan Botor", "talvez": false, "nota": null, "links": [["Ouvir", "https://www.youtube.com/watch?v=IOlgJpiCbpU"]], "vozes": {}}, {"momento": "Música para a Vela", "titulo": "Acendamos a Lamparina", "autor": "Coro Paulus", "talvez": true, "nota": null, "links": [["Ouvir", "https://youtu.be/kziGYp54DlA?si=8y--lXkbUr4SwpHj"]], "vozes": {}}, {"momento": "Salmo", "titulo": "Salmo Responsorial", "autor": "Salmista a definir", "talvez": false, "nota": null, "links": [["Ouvir", "https://youtu.be/O5wHtFry_dA?si=IAPr43amVVYiAUP4"]], "vozes": {}}, {"momento": "Aclamação ao Evangelho", "titulo": "Aleluia — Cantico dell'Agnello", "autor": "Mons. Marco Frisina", "talvez": false, "nota": null, "links": [["Ouvir", "https://www.youtube.com/watch?v=JhBTCfEG8nk"]], "vozes": {"Divisão vocal": [["Soprano", "Laura, Brenda e Deniele"], ["Contralto", "Danyele"], ["Tenor", "Márcio"], ["Baixo", "Diego"]]}}, {"momento": "Ofertório", "titulo": "Que Poderei Retribuir ao Senhor", "autor": "Pe. José Weber", "talvez": false, "nota": null, "links": [["Ouvir", "https://www.youtube.com/watch?v=aN8RNJKA4LU"]], "vozes": {}}, {"momento": "Santo", "titulo": "Santo, Santo, Santo é o Senhor", "autor": "Marcela Buback · adaptação litúrgica", "talvez": false, "nota": null, "links": [["Ouvir", "https://www.youtube.com/watch?v=U0DaSk4SyWE"]], "vozes": {}}, {"momento": "Doxologia", "titulo": "Amém", "autor": "Melodia mais conhecida", "talvez": true, "nota": null, "links": [["Ver no Instagram", "https://www.instagram.com/reel/Df0meGcONfO/?vrfl=MTdxdHZpaXZ6ZHliZA=="]], "vozes": {"Divisão vocal": [["Soprano", "Laura, Brenda e Deniele"], ["Contralto", "Danyele"], ["Tenor", "Márcio"], ["Baixo", "Diego"]]}}, {"momento": "Pai Nosso", "titulo": "Pater Noster", "autor": "Canto gregoriano", "talvez": true, "nota": null, "links": [["Ouvir", "https://youtu.be/3ekpADUz79Q?si=UZnkDUyyWPO6QdWW"]], "vozes": {}}, {"momento": "Cordeiro de Deus", "titulo": "Cordeiro de Deus", "autor": "Fr. Joel Postma", "talvez": false, "nota": null, "links": [["Ouvir", "https://www.youtube.com/watch?v=C_l0w3v8yd4"]], "vozes": {}}, {"momento": "Comunhão I", "titulo": "Ó Hóstia Santa", "autor": "Mons. Marco Frisina", "talvez": false, "nota": null, "links": [["Ouvir", "https://www.youtube.com/watch?v=Tn5M-ZkTwiU"]], "vozes": {}}, {"momento": "Comunhão II", "titulo": "Tarde te Amei", "autor": "Ir. Kelly Patrícia", "talvez": false, "nota": null, "links": [["Ouvir", "https://www.youtube.com/watch?v=qthiSehqQPs"]], "vozes": {}}, {"momento": "Pós-Comunhão", "titulo": "Anima Christi", "autor": "Mons. Marco Frisina", "talvez": true, "nota": "Estrofes em uníssono (todos em uma só voz).", "links": [["Ouvir", "https://youtu.be/fxK9f9W3i70?si=OgMjsZNylp_jwpXy"]], "vozes": {"Refrão · divisão vocal": [["Soprano", "Laura, Brenda e Deniele"], ["Contralto", "Danyele"], ["Tenor", "Márcio"], ["Baixo", "Diego"]]}}, {"momento": "Canto Final", "titulo": "Preparai o Caminho", "autor": "Mons. Jonas Abib", "talvez": false, "nota": null, "links": [["Ouvir", "https://www.youtube.com/watch?v=tcD5eN9FePo"]], "vozes": {}}]}];
+const GRUPO = "Minist\u00e9rio Angelorum";
+const $ = id => document.getElementById(id);
+const CAMPOS = ['titulo', 'data', 'tempo', 'horario', 'chegada', 'local', 'cidade'];
+const svg = d => `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>`;
+const SOBE = svg('M8 3l5 5-1 1-3.3-3.3V14H7.3V5.7L4 9 3 8z'), DESCE = svg('M8 13L3 8l1-1 3.3 3.3V2h1.4v8.3L12 7l1 1z'), TIRA = svg('M4 3l4 4 4-4 1 1-4 4 4 4-1 1-4-4-4 4-1-1 4-4-4-4z');
+
+let R = A.rascunho();
+
+$('tempos').innerHTML = ['Tempo Comum', ...B.tempos.map(t => t.nome)].map(t => `<option value="${esc(t)}">`).join('');
+$('f-base').innerHTML += PUB.map((p, i) => `<option value="${i}">${esc(A.ddmm(p.missa.data))} · ${esc(p.missa.titulo)}</option>`).join('');
+
+/* tempos da biblioteca citados no tempo litúrgico digitado ("Terceiro Domingo do Advento" → Advento) */
+const temposDaMissa = () => { const t = (R.missa.tempo || '').toLowerCase(); return B.tempos.map(x => x.nome).filter(n => t.includes(n.toLowerCase())); };
+
+/* "Comunhão" repetida vira "Comunhão I", "Comunhão II" na saída */
+function rotulos() {
+  const tot = {}, vistos = {};
+  R.itens.forEach(s => { if (s.titulo) tot[s.momento] = (tot[s.momento] || 0) + 1; });
+  return R.itens.map(s => { if (!s.titulo || tot[s.momento] < 2) return s.momento; vistos[s.momento] = (vistos[s.momento] || 0) + 1; return s.momento + ' ' + A.ROMANOS[vistos[s.momento] - 1]; });
+}
+
+function opcoes(s) {
+  const tm = temposDaMissa();
+  const doMomento = B.musicas.filter(m => m.momentos.includes(s.momento));
+  const sug = doMomento.filter(m => m.tempos.some(t => tm.includes(t)));
+  const resto = doMomento.filter(m => !sug.includes(m));
+  const outras = B.musicas.filter(m => !doMomento.includes(m));
+  const sel = B.musicas.findIndex(m => m.titulo === s.titulo);
+  const op = m => `<option value="${m.id}"${m.id === sel ? ' selected' : ''}>${esc(m.titulo)} — ${esc(m.autor)}</option>`;
+  const grupo = (rot, ms) => ms.length ? `<optgroup label="${esc(rot)}">${ms.map(op).join('')}</optgroup>` : '';
+  const livre = s.titulo && sel < 0;
+  return `<option value="">— Escolher música —</option>`
+    + grupo('Sugestões para ' + tm.join(' e '), sug)
+    + grupo('Para ' + s.momento, resto)
+    + grupo('Outras músicas da biblioteca', outras)
+    + `<option value="livre"${livre || s.livre ? ' selected' : ''}>Outra música (digitar)…</option>`;
+}
+
+function renderSlots() {
+  const rs = rotulos();
+  $('slots').innerHTML = R.itens.map((s, i) => {
+    const livre = s.livre || (s.titulo && !B.musicas.some(m => m.titulo === s.titulo));
+    const momOps = [...new Set([...B.momentos, s.momento])].map(m => `<option${m === s.momento ? ' selected' : ''}>${esc(m)}</option>`).join('');
+    return `<li class="slot${s.titulo ? '' : ' vazio'}" data-i="${i}">
+      <div class="sl1"><span class="no" aria-hidden="true">${A.ROMANOS[i] || i + 1}</span>
+        <label><span class="sr">Momento ${i + 1}</span><select data-k="momento">${momOps}</select></label>
+        <div class="mv"><button type="button" data-a="sobe" aria-label="Subir" ${i ? '' : 'disabled'}>${SOBE}</button><button type="button" data-a="desce" aria-label="Descer" ${i < R.itens.length - 1 ? '' : 'disabled'}>${DESCE}</button><button type="button" data-a="tira" aria-label="Remover ${esc(rs[i])}">${TIRA}</button></div></div>
+      <label><span class="sr">Música para ${esc(rs[i])}</span><select data-k="musica">${opcoes(s)}</select></label>
+      ${livre ? `<div class="livre">
+        <label class="f">Título<input data-k="titulo" value="${esc(s.titulo)}" placeholder="Nome da música"></label>
+        <label class="f">Autor<input data-k="autor" value="${esc(s.autor)}" placeholder="Compositor ou intérprete"></label>
+        <label class="f l2">Link (YouTube, Instagram…)<input data-k="url" type="url" inputmode="url" value="${esc(s.links[0] && !s.busca ? s.links[0][1] : '')}" placeholder="https://…"></label></div>` : ''}
+      <div class="sl3"><label class="tog"><input type="checkbox" data-k="talvez"${s.talvez ? ' checked' : ''}> A confirmar ("Talvez")</label>
+        ${s.titulo && s.links.length ? A.links(s.links.slice(0, 1), s.busca) : ''}</div>
+    </li>`;
+  }).join('');
+}
+
+function renderPrevia() {
+  const rs = rotulos(), m = R.missa;
+  const quando = [m.data ? A.data(m.data).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }) : '', m.horario ? 'às ' + m.horario : ''].filter(Boolean).join(' ');
+  $('folha').innerHTML = `<div class="k">Repertório · prévia</div><h3>${esc(m.titulo || 'Missa sem título')}</h3>
+    <div class="meta">${esc([m.tempo, quando, m.local].filter(Boolean).join(' · ') || 'Preencha os dados da missa')}</div>
+    <ol>${R.itens.map((s, i) => `<li class="${s.titulo ? '' : 'falta'}"><span class="no">${A.ROMANOS[i] || i + 1}</span><div>
+      <div class="mo">${esc(rs[i])}${s.talvez ? '<span class="tz">a confirmar</span>' : ''}</div>
+      <b>${s.titulo ? esc(s.titulo) : 'escolher música'}</b>${s.autor ? `<span class="au">${esc(s.autor)}</span>` : ''}</div></li>`).join('')}</ol>`;
+  const faltam = CAMPOS.filter(c => !m[c]).map(c => ({ titulo: 'título', data: 'data', tempo: 'tempo litúrgico', horario: 'horário', chegada: 'chegada do grupo', local: 'local', cidade: 'cidade' }[c]));
+  const vazios = R.itens.filter(s => !s.titulo).length;
+  $('falt').textContent = [vazios ? `${vazios} momento${vazios > 1 ? 's' : ''} sem música` : '', faltam.length ? 'falta: ' + faltam.join(', ') : ''].filter(Boolean).join(' · ');
+  $('zap').textContent = textoZap();
+}
+
+function render() { renderSlots(); renderPrevia(); A.salvarRascunho(R); }
+
+/* mensagem no mesmo formato que o grupo já usa no WhatsApp */
+function textoZap() {
+  const m = R.missa, rs = rotulos(), sep = '----- // ----- // -----';
+  let t = `*${m.data ? A.ddmm(m.data) + ' - ' : ''}${(m.titulo || 'MISSA').toUpperCase()}*\n${m.tempo ? '_' + m.tempo + '_\n' : ''}\n${sep}\n`;
+  R.itens.forEach((s, i) => {
+    if (!s.titulo) return;
+    t += `\n*${rs[i]}${s.talvez ? ' (Talvez)' : ''}: ${s.titulo}${s.autor ? ' (' + s.autor + ')' : ''}*\n`;
+    s.links.forEach(([r, u], j) => { t += (j && r ? r + '\n' : '') + u + '\n'; });
+    t += `\n${sep}\n`;
+  });
+  if (m.local || m.horario || m.chegada) {
+    t += `\n*INFORMAÇÕES DA MISSA*\n\n`;
+    if (m.local) t += `Local - ${m.local}${m.cidade ? ' - ' + m.cidade : ''}\n`;
+    if (m.horario) t += `Horário da missa - ${m.horario}\n`;
+    if (m.chegada) t += `Horário que devemos chegar ao local - ${m.chegada}\n`;
+  }
+  return t.trim() + '\n';
+}
+
+/* arquivo no formato de data/missa-AAAA-MM-DD.json (docs/FORMATO-DOS-DADOS.md) */
+function arquivoJson() {
+  const m = R.missa, rs = rotulos();
+  return JSON.stringify({
+    $schema: '../docs/schema/repertorio.schema.json', grupo: GRUPO,
+    missa: { titulo: m.titulo, tempo_liturgico: m.tempo, data: m.data, horario: m.horario, chegada_grupo: m.chegada, local: m.local, cidade: m.cidade },
+    ensaios: [],
+    repertorio: R.itens.map((s, i) => [s, i]).filter(([s]) => s.titulo).map(([s, i]) => Object.assign(
+      { momento: rs[i], titulo: s.titulo, autor: s.autor || 'Autor não informado' },
+      s.talvez ? { a_confirmar: true } : {},
+      { links: (s.links.length ? s.links : [A.linkBusca(s.titulo, s.autor)]).map(([rotulo, url]) => ({ rotulo, url })) }))
+  }, null, 2) + '\n';
+}
+
+/* ---- eventos ---- */
+CAMPOS.forEach(c => { const el = $('f-' + c); el.value = R.missa[c] || ''; el.addEventListener('input', () => { R.missa[c] = el.value; if (c === 'tempo') renderSlots(); renderPrevia(); A.salvarRascunho(R); }); });
+
+$('slots').addEventListener('change', e => {
+  const li = e.target.closest('.slot'); if (!li) return;
+  const i = Number(li.dataset.i), s = R.itens[i], k = e.target.dataset.k;
+  if (k === 'momento') s.momento = e.target.value;
+  else if (k === 'talvez') s.talvez = e.target.checked;
+  else if (k === 'musica') {
+    const v = e.target.value;
+    if (v === 'livre') Object.assign(s, { livre: true, titulo: '', autor: '', links: [], busca: false });
+    else if (v === '') Object.assign(s, { livre: false, titulo: '', autor: '', links: [], busca: false });
+    else { const m = B.musicas[Number(v)]; Object.assign(s, { livre: false, titulo: m.titulo, autor: m.autor, links: m.links, busca: m.busca }); }
+  }
+  render();
+});
+$('slots').addEventListener('input', e => {
+  const li = e.target.closest('.slot'), k = e.target.dataset.k; if (!li || !['titulo', 'autor', 'url'].includes(k)) return;
+  const s = R.itens[Number(li.dataset.i)];
+  if (k === 'url') { s.links = e.target.value.trim() ? [['Ouvir', e.target.value.trim()]] : []; s.busca = false; }
+  else s[k] = e.target.value;
+  s.livre = true;
+  if (k === 'titulo' && !s.links.length) { s.links = []; }
+  renderPrevia(); A.salvarRascunho(R);
+});
+$('slots').addEventListener('focusout', e => { if (e.target.dataset.k === 'titulo' || e.target.dataset.k === 'url') renderSlots(); });
+$('slots').addEventListener('click', e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const i = Number(b.closest('.slot').dataset.i), it = R.itens;
+  if (b.dataset.a === 'sobe' && i > 0) [it[i - 1], it[i]] = [it[i], it[i - 1]];
+  if (b.dataset.a === 'desce' && i < it.length - 1) [it[i + 1], it[i]] = [it[i], it[i + 1]];
+  if (b.dataset.a === 'tira') it.splice(i, 1);
+  render();
+});
+$('addm').addEventListener('click', () => { R.itens.push(A.slotVazio('Canto Final')); render(); $('slots').lastElementChild.querySelector('select').focus(); });
+$('usar').addEventListener('click', () => {
+  const p = PUB[Number($('f-base').value)]; if (!p) { A.toast('Escolha um repertório na lista'); return; }
+  R.itens = p.rep.map(m => ({ momento: m.momento.replace(/\s+(I|II|III|IV|V)$/, ''), titulo: m.titulo, autor: m.autor, links: m.links, busca: false, talvez: m.talvez }));
+  render(); A.toast('Repertório de ' + A.ddmm(p.missa.data) + ' carregado. Agora é só trocar o que precisar.');
+});
+$('limpar').addEventListener('click', () => {
+  if (R.itens.some(s => s.titulo) && $('limpar').dataset.ok !== '1') { $('limpar').dataset.ok = '1'; $('limpar').textContent = 'Toque de novo para apagar'; setTimeout(() => { $('limpar').dataset.ok = ''; $('limpar').textContent = 'Começar do zero'; }, 3000); return; }
+  R = A.rascunhoNovo(); CAMPOS.forEach(c => $('f-' + c).value = ''); $('limpar').dataset.ok = ''; $('limpar').textContent = 'Começar do zero'; render();
+});
+$('cp-zap').addEventListener('click', () => A.copiar(textoZap(), 'Mensagem copiada: é só colar no grupo'));
+$('cp-json').addEventListener('click', () => A.copiar(arquivoJson(), 'Arquivo copiado: salve como data/missa-' + (R.missa.data || 'AAAA-MM-DD') + '.json'));
+render();
+}
+</script>
+</body>
+</html>

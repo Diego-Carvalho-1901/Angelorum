@@ -6,14 +6,15 @@
 
 **Gerador de repertório de missa do Ministério Angelorum**
 
-Transforma a lista de músicas que o grupo combina pelo WhatsApp em dois materiais prontos:
-um **PDF para impressão** (A4, com QR codes) e um **site de uma página** para os cantores consultarem no celular.
+Transforma a lista de músicas que o grupo combina pelo WhatsApp em materiais prontos:
+um **PDF para impressão** (A4, com QR codes) e um **site** com página inicial animada, agenda das missas do mês,
+biblioteca de cantos por momento e tempo litúrgico e uma ferramenta para montar o próximo repertório.
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-1D2B45?logo=python&logoColor=D9B65C)
 ![Jinja2](https://img.shields.io/badge/Jinja2-templates-1D2B45)
 ![Playwright](https://img.shields.io/badge/Playwright-Chromium%20headless-1D2B45)
-![Testes](https://img.shields.io/badge/testes-15%20passando-B8902F)
-![Versão](https://img.shields.io/badge/vers%C3%A3o-1.0.0-B8902F)
+![Testes](https://img.shields.io/badge/testes-34%20passando-B8902F)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-1.1.0-B8902F)
 
 </div>
 
@@ -28,7 +29,7 @@ um **PDF para impressão** (A4, com QR codes) e um **site de uma página** para 
 5. [Estrutura do repositório](#5-estrutura-do-repositório)
 6. [Instalação](#6-instalação)
 7. [Uso](#7-uso)
-8. [O arquivo de dados](#8-o-arquivo-de-dados)
+8. [Os arquivos de dados](#8-os-arquivos-de-dados)
 9. [Do texto do WhatsApp para o JSON](#9-do-texto-do-whatsapp-para-o-json)
 10. [O PDF em detalhes](#10-o-pdf-em-detalhes)
 11. [O site em detalhes](#11-o-site-em-detalhes)
@@ -56,30 +57,40 @@ A primeira versão foi feita para a **Primeira Missa do Padre Gabriel** — 13/1
 
 ## 2. O que o projeto entrega
 
-| Saída | Arquivo | Para quê |
+| Saída | Arquivo(s) | Para quê |
 |---|---|---|
-| **PDF** | `dist/Repertorio_AAAA-MM-DD.pdf` | Imprimir e levar para a missa/ensaio. A4, 3 páginas, links clicáveis e um QR code por música que abre a gravação de referência. |
-| **Site** | `dist/index.html` | Mandar no grupo. Uma página só, autocontida (logo embutida), funciona offline, adaptada para celular, com modo escuro. |
+| **PDF** | `dist/Repertorio_AAAA-MM-DD.pdf` | Imprimir e levar para a missa/ensaio. A4, links clicáveis e um QR code por música que abre a gravação de referência. |
+| **Site** | `dist/` (5 páginas + `assets/`) | Mandar no grupo. Funciona no celular (barra de atalhos embaixo), tem modo escuro e pode ser publicado no GitHub Pages. |
 
-Recursos do site:
+### Páginas do site
 
-- **Contagem regressiva** até a missa ("Faltam 9 dias", "É amanhã!", "É hoje!").
-- **"Quem é você?"** — cada cantor escolhe o próprio nome e a sua voz fica destacada em todas as músicas com divisão
-  vocal; o número da música também muda de cor.
-- **Esconder músicas a confirmar** — mostra só o repertório fechado.
-- As duas escolhas ficam salvas no navegador de quem usa (`localStorage`).
+| Página | Arquivo | O que tem |
+|---|---|---|
+| **Início** | `index.html` | Abertura animada com o brasão (raios girando, notas musicais subindo, brilho), a **próxima missa** com contagem regressiva, os **três atalhos** principais e a lista das missas do mês. |
+| **Missas do mês** | `missas.html` | Calendário do mês com as missas marcadas e um cartão por missa. Missa com repertório → botão **Abrir repertório**; sem repertório → **"Repertório ainda não publicado"**. Navegação entre meses. |
+| **Biblioteca de músicas** | `biblioteca.html` | Cantos organizados por **momento da missa** (Entrada, Ato Penitencial, … Canto Final) ou por **tempos e datas especiais** (Advento, Natal, Quaresma, Semana Santa, Páscoa, Pentecostes, Nossa Senhora, Adoração), com busca e os mesmos botões de link da página de repertório. |
+| **Montar repertório** | `montar.html` | Personalização: dados da missa + um espaço por momento, com sugestões da biblioteca para o tempo litúrgico digitado. Gera a **mensagem do WhatsApp** no formato que o grupo já usa e o **arquivo JSON** pronto para publicar no site. |
+| **Repertório** | `repertorio/AAAA-MM-DD.html` | Uma página por missa publicada: informações, ensaios, ordem da missa, **"Quem é você?"** (destaca a voz de cada cantor) e filtro de músicas a confirmar. |
 
 > O PDF **não** é versionado (está no `.gitignore`): ele é gerado a qualquer momento com `python -m angelorum pdf`.
 
 ## 3. Demonstração
 
-| Site — topo (desktop) | Site — celular |
+**Início** — abertura animada, próxima missa e atalhos:
+
+<img src="docs/img/site-inicio.png" width="720">
+
+| Missas do mês | Biblioteca (tempo: Advento) |
 |---|---|
-| <img src="docs/img/site-desktop-topo.png" width="520"> | <img src="docs/img/site-mobile.png" width="220"> |
+| <img src="docs/img/site-missas.png" width="420"> | <img src="docs/img/site-biblioteca.png" width="420"> |
 
-**Site com "Quem é você?" = Diego** (a linha do baixo fica destacada e os números das músicas dele ficam dourados):
+| Montar repertório | Repertório com "Quem é você?" = Diego |
+|---|---|
+| <img src="docs/img/site-montar.png" width="420"> | <img src="docs/img/site-desktop-repertorio.png" width="420"> |
 
-<img src="docs/img/site-desktop-repertorio.png" width="640">
+| Celular — início | Celular — missas do mês |
+|---|---|
+| <img src="docs/img/site-mobile.png" width="220"> | <img src="docs/img/site-mobile-missas.png" width="220"> |
 
 **PDF (3 páginas A4):**
 
@@ -90,32 +101,32 @@ Recursos do site:
 ## 4. Como funciona (visão geral)
 
 ```
- Mensagens do WhatsApp            Fonte única de verdade                    Saídas
- ─────────────────────            ──────────────────────                    ──────
- data/fonte/*.txt   ──(extração)──►  data/missa-2026-12-13.json
-                                              │
-                                     dados.py │ carregar() + validação
-                                              ▼
-                                     objetos Repertorio (dataclasses)
-                                       │                        │
-                          pdf.py       │                        │   site.py
-             Jinja2 (pdf.html.j2+css)  │                        │   Jinja2 (site.html.j2)
-             + QR codes SVG            │                        │   + JSON para o JavaScript
-             + logo em base64          ▼                        ▼   + logo JPEG em base64
-             Chromium headless ──► PDF A4          dist/index.html (autocontido)
-             pypdf + reportlab ──► papel pergaminho + moldura
-                                       │
-                                       ▼
-                      dist/Repertorio_2026-12-13.pdf
+ Mensagens do WhatsApp        Dados (fonte única de verdade)              Saídas
+ ─────────────────────        ──────────────────────────────              ──────
+ data/fonte/*.txt ─(extração)─► data/missa-AAAA-MM-DD.json ──┬─► pdf.py ─► dist/Repertorio_AAAA-MM-DD.pdf
+                                      ▲                      │
+                                      │ "repertorio"         │
+                                data/agenda.json ────────────┤
+                                                             │   catalogo.py (agenda + biblioteca)
+                                data/biblioteca.json ────────┤
+                                                             └─► site.py  ─► dist/index.html
+                                                                            dist/missas.html
+ montar.html ── "Copiar arquivo para publicar no site" ──────┐               dist/biblioteca.html
+   (gera o JSON de um novo repertório)                       │               dist/montar.html
+                                                             ▼               dist/repertorio/AAAA-MM-DD.html
+                                                  novo data/missa-*.json     dist/assets/ (css, js, logo)
 ```
 
 Princípios:
 
-1. **Um arquivo de dados, duas saídas.** PDF e site leem o mesmo JSON; corrigir uma música no JSON corrige as duas.
+1. **Dados separados da apresentação.** PDF e site leem os mesmos JSON; corrigir uma música no repertório corrige o
+   PDF, a página do repertório e a biblioteca de uma vez.
 2. **Validar cedo.** Se faltar um campo obrigatório, o programa para com uma mensagem que diz *qual* campo e *onde*
    (ex.: `Campo obrigatório ausente: 'titulo' em repertorio[0]`).
-3. **Saídas autocontidas.** Logo, QR codes e dados vão embutidos (data URIs). O site é um único `.html`; o PDF não
-   depende de nada externo.
+3. **Site estático.** Só arquivos HTML, CSS e JS, sem servidor nem banco de dados: abre direto do disco, no GitHub
+   Pages ou em qualquer hospedagem. O PDF continua autocontido (logo e QR codes embutidos).
+5. **Autonomia do grupo.** O fluxo de uma nova missa começa no próprio site (Montar repertório) e termina com um
+   arquivo pronto para entrar em `data/` — ninguém precisa escrever JSON à mão.
 4. **HTML/CSS como motor de layout.** O PDF é desenhado em HTML + CSS (unidades em mm/pt) e impresso pelo Chromium,
    o que dá tipografia e grid de qualidade sem desenhar coordenadas à mão.
 
@@ -135,35 +146,35 @@ Angelorum/
 │   └── logo.png                  ← logo do Ministério Angelorum (484×481 px)
 │
 ├── data/
+│   ├── agenda.json               ← missas de cada mês (e qual repertório cada uma usa)
+│   ├── biblioteca.json           ← momentos, tempos litúrgicos e músicas da biblioteca
 │   ├── missa-2026-12-13.json     ← repertório da Primeira Missa do Padre Gabriel
-│   └── fonte/
-│       ├── repertorio-whatsapp.txt   ← texto original da mensagem de repertório
-│       └── ensaios-whatsapp.txt      ← texto original da mensagem de ensaios/informações
+│   └── fonte/                    ← textos originais das mensagens do WhatsApp
 │
 ├── src/angelorum/
 │   ├── __init__.py               ← versão do pacote
 │   ├── __main__.py               ← linha de comando (pdf | site | tudo | validar)
-│   ├── dados.py                  ← modelos (dataclasses), leitura e validação do JSON
+│   ├── dados.py                  ← modelo e validação de um repertório
+│   ├── catalogo.py               ← agenda, biblioteca e a junção com os repertórios publicados
 │   ├── pdf.py                    ← geração do PDF (Jinja2 → Chromium → pypdf/reportlab)
-│   ├── site.py                   ← geração do site (Jinja2 → index.html)
+│   ├── site.py                   ← geração do site multipágina (Jinja2 → dist/)
 │   └── templates/
-│       ├── pdf.html.j2           ← estrutura do PDF
-│       ├── pdf.css               ← estilo do PDF (A4, mm/pt)
-│       └── site.html.j2          ← página do site (HTML + CSS + JavaScript)
+│       ├── pdf.html.j2 · pdf.css ← PDF
+│       ├── site/                 ← base.html.j2 (menu e rodapé) + uma página por arquivo
+│       │   ├── inicio.html.j2 · missas.html.j2 · biblioteca.html.j2
+│       │   └── montar.html.j2 · repertorio.html.j2
+│       └── static/               ← angelorum.css e angelorum.js, compartilhados por todas as páginas
 │
-├── dist/
-│   └── index.html                ← site gerado (versionado para poder ir ao GitHub Pages)
+├── dist/                         ← site gerado (versionado para poder ir ao GitHub Pages)
 │
 ├── tests/
-│   └── test_dados.py             ← 15 testes (pytest)
+│   ├── test_dados.py             ← repertório e PDF/HTML do repertório
+│   └── test_site.py              ← agenda, biblioteca e site
 │
 └── docs/
-    ├── ARQUITETURA.md            ← pipeline, módulos, decisões técnicas
-    ├── FORMATO-DOS-DADOS.md      ← referência completa do JSON
-    ├── GUIA-DE-USO.md            ← passo a passo para montar o repertório de uma nova missa
-    ├── IDENTIDADE-VISUAL.md      ← paleta, tipografia e componentes
-    ├── EXTRACAO.md               ← como o texto do WhatsApp virou JSON (e o que foi ajustado)
-    ├── schema/repertorio.schema.json ← JSON Schema do arquivo de dados
+    ├── ARQUITETURA.md · FORMATO-DOS-DADOS.md · GUIA-DE-USO.md
+    ├── IDENTIDADE-VISUAL.md · EXTRACAO.md
+    ├── schema/                   ← JSON Schema de repertório, agenda e biblioteca
     └── img/                      ← capturas de tela usadas nesta documentação
 ```
 
@@ -198,10 +209,10 @@ playwright install chromium
 ## 7. Uso
 
 ```bash
-python -m angelorum tudo          # gera dist/index.html e dist/Repertorio_2026-12-13.pdf
-python -m angelorum site          # só o site
-python -m angelorum pdf           # só o PDF
-python -m angelorum validar       # só confere o JSON e mostra um resumo
+python -m angelorum site          # gera o site inteiro em dist/
+python -m angelorum pdf           # PDF do repertório (padrão: data/missa-2026-12-13.json)
+python -m angelorum tudo          # site + PDF
+python -m angelorum validar       # confere repertório, agenda e biblioteca sem gerar nada
 ```
 
 Se instalou com `pip install -e .`, o comando `angelorum` fica disponível direto (`angelorum tudo`).
@@ -211,9 +222,11 @@ Opções:
 
 | Opção | Padrão | Descrição |
 |---|---|---|
-| `-d`, `--dados` | `data/missa-2026-12-13.json` | Arquivo JSON do repertório |
+| `-d`, `--dados` | `data/missa-2026-12-13.json` | Repertório usado no PDF |
+| `-a`, `--agenda` | `data/agenda.json` | Agenda de missas (site) |
+| `-b`, `--biblioteca` | `data/biblioteca.json` | Biblioteca de músicas (site) |
 | `-l`, `--logo` | `assets/logo.png` | Logo (PNG ou JPG) |
-| `-o`, `--saida` | pasta `dist/` | Caminho do arquivo gerado (só com `pdf` ou `site`) |
+| `-o`, `--saida` | `dist/` | Pasta do site (`site`) ou arquivo do PDF (`pdf`) |
 | `--html-debug` | — | Salva o HTML intermediário do PDF (útil para ajustar layout no navegador) |
 | `--version` | — | Mostra a versão |
 
@@ -221,15 +234,25 @@ Saída típica:
 
 ```
 ✓ missa-2026-12-13.json: 14 músicas (4 a confirmar), 3 ensaios
-✓ site → dist/index.html
+✓ agenda.json: 7 missas, 1 com repertório publicado
+✓ biblioteca.json: 38 músicas, 14 momentos, 8 tempos
+✓ site → dist/ (8 arquivos)
 ✓ pdf  → dist/Repertorio_2026-12-13.pdf
 ```
 
 Códigos de saída: `0` sucesso, `2` dados inválidos ou arquivo não encontrado.
 
-## 8. O arquivo de dados
+## 8. Os arquivos de dados
 
-Exemplo reduzido (o arquivo real está em [`data/missa-2026-12-13.json`](data/missa-2026-12-13.json)):
+São três tipos de arquivo em `data/`:
+
+| Arquivo | Conteúdo |
+|---|---|
+| `missa-AAAA-MM-DD.json` | O repertório de uma missa (exemplo abaixo). |
+| `agenda.json` | As missas de cada mês. Uma missa com `"repertorio": "missa-AAAA-MM-DD.json"` aparece como publicada; sem esse campo, o site mostra **"Repertório ainda não publicado"**. |
+| `biblioteca.json` | Os momentos da missa, os tempos litúrgicos (com a cor litúrgica) e as músicas da biblioteca. As músicas dos repertórios publicados entram sozinhas na biblioteca, com os links reais. |
+
+Exemplo reduzido de repertório (o arquivo real está em [`data/missa-2026-12-13.json`](data/missa-2026-12-13.json)):
 
 ```json
 {
@@ -311,30 +334,61 @@ em [`docs/EXTRACAO.md`](docs/EXTRACAO.md).
 
 ## 11. O site em detalhes
 
-- **Um arquivo só** (`dist/index.html`, ≈135 KB). A logo é convertida de PNG (≈450 KB) para JPEG (≈90 KB) e embutida.
-  As únicas requisições externas são as fontes do Google Fonts; sem internet, o navegador usa Georgia/Times.
-- **Seções:**
-  1. *Topo* — fundo azul do escudo com raios dourados em SVG, a logo grande, título, tempo litúrgico com o destaque
-     *Gaudete* em rosa (a cor litúrgica do 3º Domingo do Advento), quadro com data / horário / chegada, local e a
-     contagem regressiva.
-  2. *Ensaios* — um cartão por ensaio, com o ensaio final destacado por borda dourada.
-  3. *Ordem da Missa* — barra de controles ("Quem é você?" e "Esconder músicas a confirmar") e a lista numerada.
-  4. *Rodapé* — nome do grupo, título e data por extenso.
-- **Interatividade (JavaScript puro, sem bibliotecas):**
-  - a lista de cantores do seletor é montada a partir das divisões vocais do JSON (`Laura, Brenda e Deniele` vira três
-    nomes);
-  - ao escolher um nome, a linha da voz dessa pessoa ganha fundo dourado e o número da música fica dourado;
-  - o filtro de "a confirmar" esconde as músicas e atualiza o contador ("10 músicas confirmadas");
-  - as escolhas ficam em `localStorage` (protegido por `try/catch`, porque alguns navegadores bloqueiam).
-- **Contagem regressiva:** compara a data local de hoje com a data da missa (sem usar UTC, para não errar o dia à
-  noite).
-- **Responsivo:** abaixo de 760 px a logo vai para cima do título e os ensaios ficam em coluna; abaixo de 600 px o
-  quadro de horários vira lista e as vozes ficam em uma coluna.
-- **Modo escuro:** acompanha o sistema (`prefers-color-scheme`) usando `light-dark()` nas variáveis de cor.
-- **Acessibilidade:** botões e campos com no mínimo 44 px de altura, foco visível dourado, texto alternativo na logo,
-  animação de entrada desligada para quem usa "reduzir movimento".
-- **Segurança:** todo texto vindo do JSON é escapado antes de entrar no HTML; o JSON embutido troca `</` por `<\/`
-  para não fechar a tag `<script>` por acidente.
+**Navegação.** Todas as páginas têm a mesma barra azul no alto (logo + Início, Missas do mês, Biblioteca, Montar
+repertório). No celular (até 760 px) os atalhos viram uma **barra fixa embaixo**, com ícones, ao alcance do polegar.
+
+**Início (`index.html`).**
+- Abertura em tela cheia no azul do escudo: 36 raios dourados em SVG girando devagar (uma volta a cada 160 s), 16
+  notas musicais subindo em trajetórias aleatórias, 28 faíscas piscando, halo pulsando atrás do brasão e o brasão
+  inclinando levemente na direção do ponteiro (efeito 3D com `perspective`).
+- Título, frase e três botões entram em sequência; os cartões abaixo aparecem conforme a página rola
+  (`IntersectionObserver`).
+- **Próxima missa**: a primeira data da agenda a partir de hoje, com contagem regressiva e o botão do repertório
+  (ou o aviso "Repertório ainda não publicado").
+- **Atalhos** I, II e III para as três ferramentas e a lista das missas do mês.
+- Quem ativou "reduzir movimento" no sistema vê a página parada, sem notas nem faíscas.
+
+**Missas do mês (`missas.html`).**
+- Abre no mês atual (ou no próximo mês com missa); setas para os meses que têm missas na agenda.
+- Calendário com marcador **dourado cheio** (repertório publicado) ou **contorno rosa** (ainda não publicado) e o dia de
+  hoje circulado. Tocar num dia rola até o cartão daquela missa.
+- Cada cartão: data, tempo litúrgico, título, horário e local (ou "Local e horário a definir"), status e contagem.
+  Missas que já passaram ficam esmaecidas.
+- Endereços diretos: `missas.html#m2026-12` (mês) e `missas.html#m2026-12-13` (missa).
+
+**Biblioteca (`biblioteca.html`).**
+- Alternância **Momentos da missa** / **Tempos e datas especiais**, filtros com contagem, busca sem acento.
+- Cada música no mesmo desenho da ordem da missa: momentos, título, autor, botões de link, marcadores de tempo com a
+  cor litúrgica, "Cantada pelo grupo em 13/12" e observações (ex.: o Glória não se canta no Advento).
+- **▶ Ouvir** abre a gravação escolhida pelo grupo; música ainda sem gravação escolhida mostra **Buscar no YouTube**
+  (borda tracejada), que abre a busca pelo título e autor.
+- **Adicionar ao meu repertório** manda a música para a página Montar repertório, no momento certo.
+
+**Montar repertório (`montar.html`).**
+- Campos da missa (título, data, tempo litúrgico, horário, chegada, local, cidade).
+- Começa com os 13 momentos mais comuns; dá para trocar o momento, subir, descer, remover e adicionar.
+- Em cada momento, a lista de músicas traz primeiro as **sugestões para o tempo litúrgico** digitado (ex.: "Quarto
+  Domingo do Advento" → sugestões do Advento), depois as do momento e depois o resto da biblioteca, além de
+  **Outra música (digitar)** com título, autor e link.
+- "Partir de um repertório publicado" copia um repertório inteiro para editar.
+- Prévia ao vivo e aviso do que falta. **Comunhão** repetida vira automaticamente **Comunhão I / II**.
+- **Copiar mensagem para o WhatsApp** gera o texto no mesmo formato da mensagem original do grupo
+  (`*Momento (Talvez): Título (Autor)*`, link, `----- // ----- // -----`, informações da missa).
+- **Copiar arquivo para publicar no site** gera o `missa-AAAA-MM-DD.json` no formato validado pelo projeto.
+- O rascunho fica salvo no navegador de quem está montando.
+
+**Repertório (`repertorio/AAAA-MM-DD.html`).** O mesmo conteúdo da versão 1.0 (topo com o brasão, ensaios, ordem da
+missa, "Quem é você?", filtro de "a confirmar"), agora com o menu, o link de volta para as missas do mês e o botão
+**Usar como base para outro repertório**.
+
+**Técnica.**
+- HTML gerado pelo Jinja2 a partir de um molde comum (`base.html.j2`); CSS e JavaScript compartilhados em
+  `dist/assets/`. Nenhuma biblioteca JavaScript.
+- Os dados que cada página precisa vão como JSON dentro da própria página (protegido contra `</script>`), então o site
+  funciona aberto direto do disco, sem servidor.
+- Responsivo, modo escuro automático (`light-dark()`), alvos de toque de 44 px, foco visível, textos alternativos.
+- `localStorage` só para conveniências de quem usa (nome no "Quem é você?", filtros, rascunho), sempre com
+  `try/catch`.
 
 ## 12. Identidade visual
 
@@ -348,6 +402,9 @@ Cores tiradas da própria logo:
 | Tinta | `#2B2620` | traços dos anjos | texto corrido |
 | Rosa *Gaudete* | `#B5567A` | — (cor litúrgica) | etiqueta "a confirmar" e destaque no site |
 
+Cores litúrgicas nos marcadores da biblioteca: roxo (Advento, Quaresma), branco/dourado (Natal, Páscoa, Adoração),
+vermelho (Semana Santa, Pentecostes) e azul (Nossa Senhora).
+
 Tipografia: **Lora** no PDF; **Cinzel** (títulos, inspirada nas capitulares romanas da faixa "MINISTÉRIO ANGELORUM")
 e **EB Garamond** (texto) no site. Detalhes em [`docs/IDENTIDADE-VISUAL.md`](docs/IDENTIDADE-VISUAL.md).
 
@@ -357,31 +414,44 @@ e **EB Garamond** (texto) no site. Detalhes em [`docs/IDENTIDADE-VISUAL.md`](doc
 pytest
 ```
 
-15 testes cobrem: leitura do repertório real (14 músicas, 4 a confirmar, 3 ensaios), ordem da missa, divisões vocais,
-separação de nomes (`"Laura, Brenda e Deniele"` → 3 nomes), lista de cantores sem repetição, local comum dos ensaios,
-links `https`, algarismos romanos, erros de validação (campo ausente, data fora do formato), JSON seguro dentro de
-`<script>` e renderização completa do site (sem sobra de `{{ }}` do Jinja).
+34 testes:
+
+- **Repertório** (`test_dados.py`): leitura do repertório real (14 músicas, 4 a confirmar, 3 ensaios), ordem da missa,
+  divisões vocais, separação de nomes, cantores sem repetição, local comum dos ensaios, links `https`, algarismos
+  romanos, erros de validação, JSON seguro dentro de `<script>` e a página do repertório.
+- **Agenda, biblioteca e site** (`test_site.py`): as 7 missas de dezembro, missas sem repertório saindo sem página, data
+  da agenda conferida com a do repertório, data repetida recusada; junção da biblioteca com os repertórios (sem
+  duplicar, ignorando o salmo genérico), link real mantido, link de busca para quem não tem link, marcações de tempo,
+  momento desconhecido recusado, `Comunhão II` → `Comunhão`; geração das 5 páginas, menu marcando a página atual e
+  gravação de todos os arquivos em `dist/`.
 
 ## 14. Publicando o site no GitHub Pages
 
-O `dist/index.html` está versionado justamente para isso:
+A pasta `dist/` está versionada justamente para isso:
 
 1. No GitHub, abra **Settings → Pages**.
 2. Em *Build and deployment*, escolha **Deploy from a branch**, branch `main`, pasta **`/ (root)`** e salve.
 3. Depois de alguns minutos o site fica em
-   `https://diego-carvalho-1901.github.io/Angelorum/dist/` — esse é o link para mandar no grupo.
+   `https://diego-carvalho-1901.github.io/Angelorum/dist/` — esse é o link para mandar no grupo; ele abre a página
+   inicial, e as outras páginas são acessadas pelos atalhos.
 
-Sempre que o JSON mudar: `python -m angelorum site`, commit e push; o GitHub Pages atualiza sozinho.
+Sempre que algum JSON mudar: `python -m angelorum site`, commit e push; o GitHub Pages atualiza sozinho.
 
 ## 15. Limitações conhecidas e próximos passos
 
-- A extração do texto do WhatsApp para o JSON foi feita à mão (seguindo as regras da seção 9). Um próximo passo
-  natural é um comando `angelorum importar arquivo.txt` que faça isso automaticamente.
+- **A agenda de dezembro/2026 é um ponto de partida.** Além da missa de 13/12, as outras seis datas foram tiradas do
+  calendário litúrgico (domingos do Advento, Imaculada Conceição, Natal, Sagrada Família) e estão sem horário e local.
+  Confirme em `data/agenda.json` quais missas o grupo realmente vai servir.
+- **A biblioteca começa pequena.** As 13 músicas dos repertórios têm os links reais do grupo; as outras 25 são cantos
+  litúrgicos tradicionais (gregoriano, hinos, antífonas marianas) **sem gravação escolhida** e por isso abrem uma busca
+  no YouTube. Para fixar uma gravação, adicione `"links"` à música em `data/biblioteca.json`.
+- O site é estático: o "Montar repertório" gera a mensagem e o arquivo, mas publicar ainda exige salvar o arquivo em
+  `data/`, rodar `python -m angelorum site` e fazer o push.
 - Os links não são verificados (um vídeo removido do YouTube não é detectado).
-- O PDF depende do Chromium do Playwright; em máquinas sem ele, use o site ou gere o PDF em outra máquina.
+- O PDF depende do Chromium do Playwright.
 - Um repertório aceita até 20 músicas (limite da tabela de algarismos romanos).
-- Ideias: gerar uma versão "folheto para a assembleia" só com títulos, exportar para imagem (status do WhatsApp),
-  histórico de missas com página índice.
+- Ideias: comando `angelorum importar` para ler a mensagem do WhatsApp direto; publicação automática com GitHub
+  Actions; salmos do ano litúrgico na biblioteca.
 
 ## 16. Documentação complementar
 
