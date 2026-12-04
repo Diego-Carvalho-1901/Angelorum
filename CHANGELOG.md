@@ -29,6 +29,11 @@ O site deixa de ser uma página só e vira um pequeno portal do ministério.
 ### Removido
 - `templates/site.html.j2` (substituído por `templates/site/`).
 
+### Pendências conhecidas
+- Agenda de dezembro/2026: além de 13/12, as missas de 6, 8, 20, 24, 25 e 27/12 vieram do calendário litúrgico e
+  estão sem horário e local; falta o grupo confirmar quais vai servir.
+- Biblioteca: 25 das 38 músicas ainda não têm gravação escolhida e mostram "Buscar no YouTube".
+
 ## [1.0.0] — 2026-12-04
 
 Primeira versão, feita para a **Primeira Missa do Padre Gabriel** (13/12/2026).

@@ -20,6 +20,13 @@ biblioteca de cantos por momento e tempo litúrgico e uma ferramenta para montar
 
 ---
 
+> **Novidades da versão 1.1 (04/12/2026)** — o site virou um portal do ministério: página inicial animada com o
+> brasão e a próxima missa; **Missas do mês** com calendário e o aviso "Repertório ainda não publicado"; **Biblioteca**
+> de músicas por momento da missa e por tempos e datas especiais; e **Montar repertório**, que gera a mensagem do
+> WhatsApp e o arquivo para publicar. Detalhes na [seção 11](#11-o-site-em-detalhes) e no [CHANGELOG](CHANGELOG.md).
+> Pendências desta versão: confirmar as missas provisórias da agenda de dezembro e escolher gravações para as 25
+> músicas da biblioteca que ainda abrem uma busca no YouTube ([seção 15](#15-limitações-conhecidas-e-próximos-passos)).
+
 ## Sumário
 
 1. [Contexto](#1-contexto)
