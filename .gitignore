@@ -1,0 +1,14 @@
+# PDFs gerados não vão para o repositório (geram-se com `python -m angelorum pdf`)
+*.pdf
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Sistema
+.DS_Store
+Thumbs.db

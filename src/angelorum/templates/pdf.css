@@ -1,0 +1,51 @@
+/* Folha de estilo do PDF (A4).
+   Paleta extraída da logo do Ministério Angelorum:
+   --navy  #1D2B45  azul do escudo        --gold  #B8902F  dourado da coroa/lira
+   --cream #F7EEDB  pergaminho do fundo   --paper #FBF6EA  fundo das páginas
+   Unidades em mm/pt porque o destino é impressão. */
+@page { size: A4; margin: 14mm 14mm 16mm; }
+:root { --navy:#1D2B45; --navy2:#2A3B5C; --gold:#B8902F; --gold2:#D9B65C; --cream:#F7EEDB; --paper:#FBF6EA; --ink:#2B2620; --muted:#6E6455; }
+* { box-sizing: border-box; }
+html, body { margin:0; background: var(--paper); color: var(--ink); font-family: Lora, Georgia, serif; font-size: 10pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.head { text-align:center; padding: 0 0 6mm; }
+.head img { width: 52mm; border-radius: 3mm; mix-blend-mode: multiply; }
+.kicker { letter-spacing: .28em; text-transform: uppercase; font-size: 8pt; color: var(--gold); font-weight: 600; margin-top: 3mm; }
+h1 { font-size: 24pt; margin: 2mm 0 1mm; color: var(--navy); font-weight: 600; letter-spacing: .01em; }
+.sub { font-style: italic; color: var(--muted); font-size: 11pt; }
+.orn { display:flex; align-items:center; gap:3mm; justify-content:center; color: var(--gold); margin: 4mm auto 0; width: 110mm; }
+.orn:before, .orn:after { content:""; flex:1; height:.6pt; background: linear-gradient(90deg, transparent, var(--gold)); }
+.orn:after { background: linear-gradient(270deg, transparent, var(--gold)); }
+.info { display:grid; grid-template-columns: 1fr 1.35fr; gap: 4mm; margin: 2mm 0 7mm; }
+.card { border: .8pt solid var(--gold); border-radius: 2.5mm; padding: 4mm 5mm; background: #fffdf7; }
+.card.navy { background: var(--navy); color: var(--cream); border-color: var(--navy); }
+.card h4 { margin: 0 0 2.5mm; font-size: 7.5pt; letter-spacing: .25em; text-transform: uppercase; color: var(--gold); }
+.card.navy h4 { color: var(--gold2); }
+.kv { display:flex; justify-content:space-between; border-bottom: .4pt solid rgba(217,182,92,.35); padding: 1.3mm 0; }
+.kv:last-child { border:none; }
+.kv span { opacity:.8; } .kv b { font-weight:600; }
+table { width:100%; border-collapse: collapse; }
+td { padding: 1.5mm 0; border-bottom: .4pt solid #e6d9b8; vertical-align: top; }
+tr:last-child td { border:none; }
+td.d { font-weight: 600; color: var(--navy); white-space: nowrap; padding-right: 3mm; }
+td.h { text-align:right; font-style: italic; color: var(--muted); white-space: nowrap; }
+.sec { display:flex; align-items:center; gap: 3mm; margin: 0 0 3mm; }
+.sec h2 { margin:0; font-size: 9pt; letter-spacing: .3em; text-transform: uppercase; color: var(--navy); }
+.sec:after { content:""; flex:1; height: .8pt; background: var(--gold); }
+.item { display:grid; grid-template-columns: 11mm 1fr 19mm; gap: 4mm; padding: 4mm 0; border-bottom: .5pt solid #e3d5b2; break-inside: avoid; align-items: start; }
+.num { width: 10mm; height: 10mm; border-radius: 50%; background: var(--navy); color: var(--gold2); display:flex; align-items:center; justify-content:center; font-size: 7.5pt; font-weight: 600; margin-top: 1mm; }
+.mom { font-size: 7.5pt; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+.talvez { margin-left: 2.5mm; letter-spacing: .08em; text-transform: none; font-weight: 500; font-style: italic; color: var(--muted); border: .5pt dashed var(--muted); border-radius: 5mm; padding: 0 2mm; font-size: 7pt; }
+h3 { margin: .8mm 0 .3mm; font-size: 13.5pt; color: var(--navy); font-weight: 600; }
+.autor { font-style: italic; color: var(--muted); font-size: 9.5pt; }
+.links { margin-top: 1.8mm; display:flex; flex-wrap: wrap; gap: 1.5mm 4mm; }
+.links a { color: var(--navy2); text-decoration: none; font-size: 8.5pt; border-bottom: .5pt solid var(--gold2); }
+.ico { color: var(--gold); font-size: 6.5pt; margin-right: 1.2mm; }
+.vozes { margin-top: 2.5mm; background: var(--cream); border-left: 2pt solid var(--gold); border-radius: 0 1.5mm 1.5mm 0; padding: 2mm 3mm; }
+.vl { font-size: 7pt; letter-spacing: .2em; text-transform: uppercase; color: var(--navy); font-weight: 600; margin-bottom: 1mm; }
+.vg { display:grid; grid-template-columns: 1fr 1fr; gap: .6mm 5mm; }
+.v { font-size: 8.5pt; } .v b { color: var(--navy); font-weight: 600; margin-right: 1.5mm; }
+.nota { margin-top: 1.5mm; font-size: 8.5pt; font-style: italic; color: var(--muted); }
+.qr { width: 17mm; height: 17mm; opacity: .9; margin-top: 1mm; }
+.loc { font-style: italic; color: var(--muted); font-size: 9pt; margin: -1mm 0 1.5mm; }
+.foot { margin-top: 7mm; text-align:center; color: var(--muted); font-size: 8pt; font-style: italic; }
+.foot b { color: var(--gold); font-style: normal; letter-spacing: .25em; font-size: 7pt; }

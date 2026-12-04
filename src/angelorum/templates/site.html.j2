@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+{# Template do site. Gerado por `python -m angelorum site`. Os dados entram em `D` (JSON) e o texto fixo vem do Jinja2. #}
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repertório · {{ rep.missa.titulo }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: solene e acolhedor, como um folheto de missa bem impresso; pouco ruído, muito ar.
+IDEA: o programa litúrgico impresso, com a ordem da missa numerada como num missal.
+PICTURE: o brasão do Ministério Angelorum grande sobre um campo azul-noite com raios dourados.
+COLOUR and TYPE: azul do brasão, dourado, pergaminho; um toque rosa do Gaudete. Cinzel + EB Garamond.
+LAYOUT: faixa do brasão e informações, ensaios com datas pendentes, depois a ordem da missa em lista.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf6ea,#121a2b);--panel:light-dark(#fffdf7,#1a2540);--ink:light-dark(#2b2620,#efe6d2);
+--muted:light-dark(#6e6455,#b6ab95);--navy:#1d2b45;--head:light-dark(#1d2b45,#f3e7c6);
+--gold:light-dark(#a8822a,#d9b65c);--line:light-dark(#e6d8b6,#2e3b5c);--soft:light-dark(#f3ead4,#202c4a);--rose:light-dark(#b5567a,#e59ab6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "EB Garamond",Georgia,serif;overflow-x:clip}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1080px;margin:0 auto}
+h1,h2,h3{font-family:Cinzel,"Times New Roman",serif;font-weight:600;margin:0;text-wrap:balance}
+/* hero */
+.hero{background:radial-gradient(120% 90% at 50% 0%,#2a3b5c 0%,#1d2b45 55%,#131d31 100%);color:#f3e7c6;position:relative;overflow:hidden}
+.rays{position:absolute;inset:0;width:100%;height:100%;opacity:.5;pointer-events:none}
+.hgrid{position:relative;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.crest{width:100%;max-width:380px;justify-self:center;aspect-ratio:1;border-radius:22px;box-shadow:0 0 0 1px #d9b65c66,0 0 0 8px #d9b65c14,0 30px 60px #0008;object-fit:cover}
+.over{font-size:17px;color:#d9b65c;font-style:italic}
+.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.08;margin:6px 0 8px;color:#fbf3dc}
+.tempo{font-size:20px;color:#e8dcbc}
+.tempo i{color:#efa6c2;font-style:normal}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#d9b65c55;border:1px solid #d9b65c55;border-radius:14px;overflow:hidden;margin-top:24px}
+.facts div{background:#1a2740;padding:12px 14px}
+.facts span{display:block;font-size:14px;color:#c9bb98}
+.facts b{font-family:Cinzel,serif;font-size:21px;font-weight:600;color:#fbf3dc;white-space:nowrap}
+.place{margin-top:14px;font-size:17px;color:#e8dcbc}
+.count{display:inline-block;margin-top:14px;border:1px solid #d9b65c88;border-radius:99px;padding:4px 14px;font-size:16px;color:#d9b65c}
+/* sections */
+.st{display:flex;align-items:baseline;gap:14px;margin-bottom:18px}
+.st h2{font-size:clamp(24px,3vw,32px);color:var(--head)}
+.st p{margin:0;color:var(--muted);font-style:italic}
+.ens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.e{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.e .d{font-family:Cinzel,serif;font-size:24px;color:var(--gold);line-height:1.1}
+.e .n{font-weight:600;color:var(--head);margin-top:6px}
+.e .m{color:var(--muted);font-size:16px}
+.e.final{border-color:var(--gold)}
+/* controls */
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:0 0 18px;padding:12px 14px;background:var(--soft);border-radius:14px}
+.ctl label{font-size:16px;color:var(--muted)}
+select{font:16px "EB Garamond",serif;min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.tog{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-size:16px;color:var(--ink)}
+.tog input{width:20px;height:20px;accent-color:#a8822a}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* order of mass */
+ol.ord{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.it{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;padding:20px 0;border-bottom:1px solid var(--line)}
+.it.hide{display:none}
+.no{width:44px;height:44px;border-radius:50%;background:var(--navy);color:#d9b65c;display:grid;place-items:center;font-family:Cinzel,serif;font-size:14px;font-weight:600;border:1px solid #d9b65c66}
+.mo{color:var(--gold);font-size:16px;font-weight:600}
+.tz{margin-left:8px;font-size:14px;font-style:italic;font-weight:400;color:var(--rose);border:1px dashed currentColor;border-radius:99px;padding:0 9px;white-space:nowrap}
+.it h3{font-size:clamp(21px,2.4vw,26px);color:var(--head);line-height:1.2;margin:2px 0}
+.au{color:var(--muted);font-style:italic}
+.lk{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.lk a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border-radius:10px;background:var(--panel);border:1px solid var(--line);text-decoration:none;font-size:16px}
+.lk a:hover{border-color:var(--gold)}
+.lk svg{width:14px;height:14px;fill:var(--gold);flex:none}
+.vz{margin-top:12px;background:var(--soft);border-radius:12px;padding:12px 14px}
+.vz .t{font-size:15px;color:var(--head);font-weight:600;margin-bottom:6px}
+.vg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px}
+.v{font-size:16px;padding:2px 8px;border-radius:8px}
+.v b{color:var(--head);font-weight:600;margin-right:6px}
+.v.me{background:light-dark(#f0dca6,#4a3d1c);box-shadow:inset 3px 0 0 var(--gold)}
+.nt{margin-top:8px;font-size:16px;font-style:italic;color:var(--muted)}
+.it.mine .no{background:#a8822a;color:#fff}
+.empty{padding:24px 0;color:var(--muted);font-style:italic}
+footer{text-align:center;color:var(--muted);font-size:15px}
+footer b{font-family:Cinzel,serif;color:var(--gold);font-weight:600}
+@media(max-width:760px){.hgrid{grid-template-columns:minmax(0,1fr)}.crest{max-width:260px}.ens{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.facts{grid-template-columns:minmax(0,1fr)}.facts div{display:flex;justify-content:space-between;align-items:baseline}.vg{grid-template-columns:minmax(0,1fr)}.it{grid-template-columns:44px minmax(0,1fr);gap:12px}.st{flex-direction:column;gap:2px}}
+@media(prefers-reduced-motion:no-preference){.crest{animation:rise .9s ease-out both}@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}}}
+</style>
+</head>
+<body>
+<header class="hero band">
+  <svg class="rays" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9b65c" stop-opacity=".35"/><stop offset="1" stop-color="#d9b65c" stop-opacity="0"/></linearGradient></defs>
+    <g id="rs"></g>
+  </svg>
+  <div class="wrap hgrid">
+    <img class="crest" src="data:image/jpeg;base64,{{ logo_b64 }}" alt="Brasão do {{ rep.grupo }}: dois anjos tocando uma lira sob uma coroa">
+    <div>
+      <div class="over">Repertório do {{ rep.grupo }}</div>
+      <h1>{{ rep.missa.titulo }}</h1>
+      <div class="tempo">{{ rep.missa.tempo_liturgico }}{% if subtitulo_destaque %} · <i>{{ subtitulo_destaque }}</i>{% endif %}</div>
+      <div class="facts">
+        <div><span>Data</span><b>{{ rep.missa.data_curta }}</b></div>
+        <div><span>Missa</span><b>{{ rep.missa.horario }}</b></div>
+        <div><span>Chegada do grupo</span><b>{{ rep.missa.chegada_grupo }}</b></div>
+      </div>
+      <div class="place">{{ rep.missa.local }} · {{ rep.missa.cidade }}</div>
+      <div class="count" id="count"></div>
+    </div>
+  </div>
+</header>
+
+<section class="band"><div class="wrap">
+  <div class="st"><h2>Ensaios</h2>{% if rep.local_comum_ensaios %}<p>Todos na {{ rep.local_comum_ensaios }}</p>{% endif %}</div>
+  <div class="ens" id="ens"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="st"><h2>Ordem da Missa</h2><p id="tot"></p></div>
+  <div class="ctl">
+    <label for="who">Quem é você?</label>
+    <select id="who"><option value="">Todo o grupo</option></select>
+    <label class="tog"><input type="checkbox" id="conf"> Esconder músicas a confirmar</label>
+  </div>
+  <ol class="ord" id="ord"></ol>
+</div></section>
+
+<footer class="band"><b>{{ rep.grupo }}</b><br>{{ rep.missa.titulo }} · {{ data_extenso }}</footer>
+
+<script>
+{
+const D = {{ dados_json | safe }};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV'];
+const play = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z"/></svg>';
+
+let rays = '';
+for (let i = 0; i < 18; i++) { const t = (i - 8.5) * 8 * Math.PI / 180, x = 500 + 1000 * Math.sin(t), y = -40 + 1000 * Math.cos(t); rays += `<path d="M500 -40L${(x - 22).toFixed(1)} ${y.toFixed(1)}L${(x + 22).toFixed(1)} ${y.toFixed(1)}Z" fill="url(#g)"/>`; }
+document.getElementById('rs').innerHTML = rays;
+
+document.getElementById('ens').innerHTML = D.ensaios.map(e =>
+  `<div class="e${/final/i.test(e.nome) ? ' final' : ''}"><div class="d">${esc(e.data)}</div><div class="n">${esc(e.nome)}</div><div class="m">${esc(e.local)} · horário ${esc(e.horario.toLowerCase())}</div></div>`).join('');
+
+const names = D.cantores;
+document.getElementById('who').innerHTML += names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+
+const who = document.getElementById('who'), conf = document.getElementById('conf');
+try { who.value = localStorage.getItem('ang-who') || ''; conf.checked = localStorage.getItem('ang-conf') === '1'; } catch (e) {}
+
+const today = new Date(); const [ay, am, ad] = D.missa.data.split('-').map(Number); const mass = new Date(ay, am - 1, ad);
+const days = Math.round((new Date(mass.getFullYear(), mass.getMonth(), mass.getDate()) - new Date(today.getFullYear(), today.getMonth(), today.getDate())) / 864e5);
+document.getElementById('count').textContent = days > 1 ? `Faltam ${days} dias` : days === 1 ? 'É amanhã!' : days === 0 ? 'É hoje!' : 'Missa celebrada';
+
+function render() {
+  const me = who.value;
+  let shown = 0;
+  const html = D.rep.map((m, i) => {
+    const hide = conf.checked && m.talvez;
+    if (!hide) shown++;
+    let mine = false;
+    const vz = Object.entries(m.vozes || {}).map(([t, vs]) => `<div class="vz"><div class="t">${esc(t)}</div><div class="vg">${vs.map(([v, p]) => {
+      const hit = me && p.split(/,\s*|\s+e\s+/).map(s => s.trim()).includes(me); if (hit) mine = true;
+      return `<div class="v${hit ? ' me' : ''}"><b>${esc(v)}</b>${esc(p)}</div>`; }).join('')}</div></div>`).join('');
+    return `<li class="it${hide ? ' hide' : ''}${mine ? ' mine' : ''}">
+      <div class="no">${R[i]}</div>
+      <div><div class="mo">${esc(m.momento)}${m.talvez ? '<span class="tz">a confirmar</span>' : ''}</div>
+      <h3>${esc(m.titulo)}</h3><div class="au">${esc(m.autor)}</div>
+      <div class="lk">${m.links.map(([r, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${play}${esc(r)}</a>`).join('')}</div>
+      ${vz}${m.nota ? `<div class="nt">${esc(m.nota)}</div>` : ''}</div></li>`;
+  }).join('');
+  document.getElementById('ord').innerHTML = html;
+  const tz = D.rep.filter(m => m.talvez).length;
+  document.getElementById('tot').textContent = conf.checked ? `${shown} músicas confirmadas` : `${D.rep.length} músicas · ${tz} a confirmar`;
+}
+who.addEventListener('change', () => { try { localStorage.setItem('ang-who', who.value); } catch (e) {} render(); });
+conf.addEventListener('change', () => { try { localStorage.setItem('ang-conf', conf.checked ? '1' : '0'); } catch (e) {} render(); });
+render();
+}
+</script>
+</body>
+</html>

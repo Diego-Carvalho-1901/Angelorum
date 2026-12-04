@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Diego-Carvalho-1901/Angelorum/docs/schema/repertorio.schema.json",
+  "title": "Repertório de missa — Ministério Angelorum",
+  "description": "Formato do arquivo de dados lido por `python -m angelorum`. Ver docs/FORMATO-DOS-DADOS.md.",
+  "type": "object",
+  "required": ["missa", "repertorio"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "grupo": { "type": "string", "default": "Ministério Angelorum" },
+    "missa": {
+      "type": "object",
+      "required": ["titulo", "tempo_liturgico", "data", "horario", "chegada_grupo", "local", "cidade"],
+      "properties": {
+        "titulo": { "type": "string", "examples": ["Primeira Missa do Padre Gabriel"] },
+        "tempo_liturgico": { "type": "string", "examples": ["Terceiro Domingo do Advento"] },
+        "destaque": { "type": "string", "description": "Palavra em destaque ao lado do tempo litúrgico, no site", "examples": ["Gaudete"] },
+        "data": { "type": "string", "format": "date", "description": "AAAA-MM-DD" },
+        "data_curta": { "type": "string", "description": "Opcional; se faltar, vira DD/MM", "examples": ["13/12"] },
+        "dia_semana": { "type": "string", "examples": ["domingo"] },
+        "horario": { "type": "string", "examples": ["8:30"] },
+        "chegada_grupo": { "type": "string", "examples": ["7:30"] },
+        "local": { "type": "string" },
+        "cidade": { "type": "string" }
+      }
+    },
+    "ensaios": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["data", "local"],
+        "properties": {
+          "data": { "type": "string", "examples": ["05/12", "Durante a semana"] },
+          "nome": { "type": "string", "default": "Ensaio" },
+          "local": { "type": "string" },
+          "horario": { "type": "string", "default": "A definir" }
+        }
+      }
+    },
+    "repertorio": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "required": ["momento", "titulo", "autor", "links"],
+        "properties": {
+          "momento": { "type": "string", "examples": ["Entrada", "Ofertório", "Comunhão I"] },
+          "titulo": { "type": "string" },
+          "autor": { "type": "string" },
+          "a_confirmar": { "type": "boolean", "default": false, "description": "Marcado como \"Talvez\" no texto original" },
+          "links": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["rotulo", "url"],
+              "properties": {
+                "rotulo": { "type": "string", "examples": ["Ouvir", "Versão mais fácil, para aprender a melodia"] },
+                "url": { "type": "string", "format": "uri" }
+              }
+            }
+          },
+          "divisoes_vocais": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["trecho", "vozes"],
+              "properties": {
+                "trecho": { "type": "string", "examples": ["Divisão vocal", "Refrão · divisão vocal"] },
+                "vozes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["voz", "cantores"],
+                    "properties": {
+                      "voz": { "type": "string", "examples": ["Soprano", "Contralto", "Tenor", "Baixo"] },
+                      "cantores": { "type": "string", "description": "Nomes separados por vírgula e/ou \" e \"", "examples": ["Laura, Brenda e Deniele"] }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "observacao": { "type": "string" }
+        }
+      }
+    }
+  }
+}

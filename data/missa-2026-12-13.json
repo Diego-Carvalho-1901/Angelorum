@@ -1,0 +1,280 @@
+{
+  "$schema": "../docs/schema/repertorio.schema.json",
+  "grupo": "Ministério Angelorum",
+  "missa": {
+    "titulo": "Primeira Missa do Padre Gabriel",
+    "tempo_liturgico": "Terceiro Domingo do Advento",
+    "destaque": "Gaudete",
+    "data": "2026-12-13",
+    "data_curta": "13/12",
+    "dia_semana": "domingo",
+    "horario": "8:30",
+    "chegada_grupo": "7:30",
+    "local": "Paróquia São José Operário",
+    "cidade": "Planaltina - GO"
+  },
+  "ensaios": [
+    {
+      "data": "05/12",
+      "nome": "Ensaio",
+      "local": "Paróquia São Sebastião",
+      "horario": "A definir"
+    },
+    {
+      "data": "Durante a semana",
+      "nome": "Ensaio",
+      "local": "Paróquia São Sebastião",
+      "horario": "A definir"
+    },
+    {
+      "data": "12/12",
+      "nome": "Ensaio final",
+      "local": "Paróquia São Sebastião",
+      "horario": "A definir"
+    }
+  ],
+  "repertorio": [
+    {
+      "momento": "Entrada",
+      "titulo": "Eis que de Longe vem o Senhor",
+      "autor": "Edições CNBB",
+      "a_confirmar": false,
+      "links": [
+        {
+          "rotulo": "Gravação de referência",
+          "url": "https://youtu.be/T4PE1CFV0Y4?is=2TRRwJYpPRaGDR45"
+        },
+        {
+          "rotulo": "Versão mais fácil, para aprender a melodia",
+          "url": "https://youtu.be/6ALEcYYkwHM?is=sZX1pelY36V7gMxW"
+        }
+      ]
+    },
+    {
+      "momento": "Ato Penitencial",
+      "titulo": "Kyrie Eleison",
+      "autor": "Henryk Jan Botor",
+      "a_confirmar": false,
+      "links": [
+        {
+          "rotulo": "Ouvir",
+          "url": "https://www.youtube.com/watch?v=IOlgJpiCbpU"
+        }
+      ]
+    },
+    {
+      "momento": "Música para a Vela",
+      "titulo": "Acendamos a Lamparina",
+      "autor": "Coro Paulus",
+      "a_confirmar": true,
+      "links": [
+        {
+          "rotulo": "Ouvir",
+          "url": "https://youtu.be/kziGYp54DlA?si=8y--lXkbUr4SwpHj"
+        }
+      ]
+    },
+    {
+      "momento": "Salmo",
+      "titulo": "Salmo Responsorial",
+      "autor": "Salmista a definir",
+      "a_confirmar": false,
+      "links": [
+        {
+          "rotulo": "Ouvir",
+          "url": "https://youtu.be/O5wHtFry_dA?si=IAPr43amVVYiAUP4"
+        }
+      ]
+    },
+    {
+      "momento": "Aclamação ao Evangelho",
+      "titulo": "Aleluia — Cantico dell'Agnello",
+      "autor": "Mons. Marco Frisina",
+      "a_confirmar": false,
+      "links": [
+        {
+          "rotulo": "Ouvir",
+          "url": "https://www.youtube.com/watch?v=JhBTCfEG8nk"
+        }
+      ],
+      "divisoes_vocais": [
+        {
+          "trecho": "Divisão vocal",
+          "vozes": [
+            {
+              "voz": "Soprano",
+              "cantores": "Laura, Brenda e Deniele"
+            },
+            {
+              "voz": "Contralto",
+              "cantores": "Danyele"
+            },
+            {
+              "voz": "Tenor",
+              "cantores": "Márcio"
+            },
+            {
+              "voz": "Baixo",
+              "cantores": "Diego"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "momento": "Ofertório",
+      "titulo": "Que Poderei Retribuir ao Senhor",
+      "autor": "Pe. José Weber",
+      "a_confirmar": false,
+      "links": [
+        {
+          "rotulo": "Ouvir",
+          "url": "https://www.youtube.com/watch?v=aN8RNJKA4LU"
+        }
+      ]
+    },
+    {
+      "momento": "Santo",
+      "titulo": "Santo, Santo, Santo é o Senhor",
+      "autor": "Marcela Buback · adaptação litúrgica",
+      "a_confirmar": false,
+      "links": [
+        {
+          "rotulo": "Ouvir",
+          "url": "https://www.youtube.com/watch?v=U0DaSk4SyWE"
+        }
+      ]
+    },
+    {
+      "momento": "Doxologia",
+      "titulo": "Amém",
+      "autor": "Melodia mais conhecida",
+      "a_confirmar": true,
+      "links": [
+        {
+          "rotulo": "Ver no Instagram",
+          "url": "https://www.instagram.com/reel/Df0meGcONfO/?vrfl=MTdxdHZpaXZ6ZHliZA=="
+        }
+      ],
+      "divisoes_vocais": [
+        {
+          "trecho": "Divisão vocal",
+          "vozes": [
+            {
+              "voz": "Soprano",
+              "cantores": "Laura, Brenda e Deniele"
+            },
+            {
+              "voz": "Contralto",
+              "cantores": "Danyele"
+            },
+            {
+              "voz": "Tenor",
+              "cantores": "Márcio"
+            },
+            {
+              "voz": "Baixo",
+              "cantores": "Diego"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "momento": "Pai Nosso",
+      "titulo": "Pater Noster",
+      "autor": "Canto gregoriano",
+      "a_confirmar": true,
+      "links": [
+        {
+          "rotulo": "Ouvir",
+          "url": "https://youtu.be/3ekpADUz79Q?si=UZnkDUyyWPO6QdWW"
+        }
+      ]
+    },
+    {
+      "momento": "Cordeiro de Deus",
+      "titulo": "Cordeiro de Deus",
+      "autor": "Fr. Joel Postma",
+      "a_confirmar": false,
+      "links": [
+        {
+          "rotulo": "Ouvir",
+          "url": "https://www.youtube.com/watch?v=C_l0w3v8yd4"
+        }
+      ]
+    },
+    {
+      "momento": "Comunhão I",
+      "titulo": "Ó Hóstia Santa",
+      "autor": "Mons. Marco Frisina",
+      "a_confirmar": false,
+      "links": [
+        {
+          "rotulo": "Ouvir",
+          "url": "https://www.youtube.com/watch?v=Tn5M-ZkTwiU"
+        }
+      ]
+    },
+    {
+      "momento": "Comunhão II",
+      "titulo": "Tarde te Amei",
+      "autor": "Ir. Kelly Patrícia",
+      "a_confirmar": false,
+      "links": [
+        {
+          "rotulo": "Ouvir",
+          "url": "https://www.youtube.com/watch?v=qthiSehqQPs"
+        }
+      ]
+    },
+    {
+      "momento": "Pós-Comunhão",
+      "titulo": "Anima Christi",
+      "autor": "Mons. Marco Frisina",
+      "a_confirmar": true,
+      "links": [
+        {
+          "rotulo": "Ouvir",
+          "url": "https://youtu.be/fxK9f9W3i70?si=OgMjsZNylp_jwpXy"
+        }
+      ],
+      "divisoes_vocais": [
+        {
+          "trecho": "Refrão · divisão vocal",
+          "vozes": [
+            {
+              "voz": "Soprano",
+              "cantores": "Laura, Brenda e Deniele"
+            },
+            {
+              "voz": "Contralto",
+              "cantores": "Danyele"
+            },
+            {
+              "voz": "Tenor",
+              "cantores": "Márcio"
+            },
+            {
+              "voz": "Baixo",
+              "cantores": "Diego"
+            }
+          ]
+        }
+      ],
+      "observacao": "Estrofes em uníssono (todos em uma só voz)."
+    },
+    {
+      "momento": "Canto Final",
+      "titulo": "Preparai o Caminho",
+      "autor": "Mons. Jonas Abib",
+      "a_confirmar": false,
+      "links": [
+        {
+          "rotulo": "Ouvir",
+          "url": "https://www.youtube.com/watch?v=tcD5eN9FePo"
+        }
+      ]
+    }
+  ]
+}

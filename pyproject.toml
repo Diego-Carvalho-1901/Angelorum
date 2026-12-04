@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "angelorum"
+version = "1.0.0"
+description = "Gerador de repertório de missa (PDF para impressão e site) do Ministério Angelorum"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Diego Carvalho Louzada Viveiros" }]
+dependencies = [
+    "Jinja2>=3.1",
+    "playwright>=1.40",
+    "pypdf>=4.0",
+    "reportlab>=4.0",
+    "qrcode>=7.4",
+    "Pillow>=10.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+angelorum = "angelorum.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+angelorum = ["templates/*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

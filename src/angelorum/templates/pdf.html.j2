@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Repertório · {{ rep.missa.titulo }}</title>
+{# Lora vem do Google Fonts; se não houver internet no build, usa a Lora instalada no sistema ou Georgia. #}
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+<style>{{ css }}</style>
+</head>
+<body>
+
+<div class="head">
+  <img src="data:image/png;base64,{{ logo_b64 }}" alt="Logo {{ rep.grupo }}">
+  <div class="kicker">Repertório · {{ rep.missa.data_curta }}</div>
+  <h1>{{ rep.missa.titulo }}</h1>
+  <div class="sub">{{ rep.missa.tempo_liturgico }}</div>
+  <div class="orn">✦</div>
+</div>
+
+<div class="info">
+  <div class="card navy">
+    <h4>A Missa</h4>
+    <div class="kv"><span>Data</span><b>{{ rep.missa.data_curta }}{% if rep.missa.dia_semana %} · {{ rep.missa.dia_semana }}{% endif %}</b></div>
+    <div class="kv"><span>Horário</span><b>{{ rep.missa.horario }}</b></div>
+    <div class="kv"><span>Chegada do grupo</span><b>{{ rep.missa.chegada_grupo }}</b></div>
+    <div class="kv"><span>Local</span><b>{{ rep.missa.local }}</b></div>
+    <div class="kv"><span></span><b>{{ rep.missa.cidade }}</b></div>
+  </div>
+  <div class="card">
+    <h4>Ensaios</h4>
+    {% if rep.local_comum_ensaios %}<div class="loc">Todos na {{ rep.local_comum_ensaios }}</div>{% endif %}
+    <table>
+      {% for e in rep.ensaios %}
+      <tr>
+        <td class="d">{{ e.data }}</td>
+        <td>{{ e.nome }}{% if not rep.local_comum_ensaios %} · {{ e.local }}{% endif %}</td>
+        <td class="h">Horário {{ e.horario | lower }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+
+<div class="sec"><h2>Repertório</h2></div>
+
+{% for m in rep.musicas %}
+<section class="item">
+  <div class="num">{{ loop.index | romano }}</div>
+  <div class="body">
+    <div class="mom">{{ m.momento }}{% if m.a_confirmar %}<span class="talvez">a confirmar</span>{% endif %}</div>
+    <h3>{{ m.titulo }}</h3>
+    <div class="autor">{{ m.autor }}</div>
+    <div class="links">
+      {% for l in m.links %}<a href="{{ l.url }}"><span class="ico">▶</span>{{ l.rotulo }}</a>{% endfor %}
+    </div>
+    {% for d in m.divisoes_vocais %}
+    <div class="vozes">
+      <div class="vl">{{ d.trecho }}</div>
+      <div class="vg">
+        {% for v in d.vozes %}<div class="v"><b>{{ v.voz }}</b><span>{{ v.cantores }}</span></div>{% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+    {% if m.observacao %}<div class="nota">{{ m.observacao }}</div>{% endif %}
+  </div>
+  <img class="qr" src="data:image/svg+xml;base64,{{ qrs[loop.index0] }}" alt="QR code">
+</section>
+{% endfor %}
+
+<div class="foot"><b>{{ rep.grupo | upper }}</b><br>Os QR codes abrem a gravação de referência de cada música.</div>
+</body>
+</html>
