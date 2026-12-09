@@ -178,8 +178,8 @@ if (!reduzir) {
 /* cartão do grupo */
 async function desenharGrupo() {
   const p = A.perfil(), el = document.getElementById('grupo');
-  const logo = await A.acervo.arquivo('logo-grupo').catch(() => null);
-  const pv = logo ? `<img src="${URL.createObjectURL(logo)}" alt="Logo do grupo">` : '<span class="dica">logo</span>';
+  const logo = await A.urlLogo().catch(() => null);
+  const pv = logo ? `<img src="${logo}" alt="Logo do grupo">` : '<span class="dica">logo</span>';
   el.innerHTML = p.grupo ? `
     <div class="rot">Seu grupo</div><h2>${esc(p.grupo)}</h2>
     <div class="meta">${p.cidade ? esc(p.cidade) + ' · ' : ''}o nome entra na capa do PDF e nas mensagens.</div>
@@ -197,8 +197,8 @@ async function desenharGrupo() {
   const lg = document.getElementById('logo');
   if (lg) lg.addEventListener('change', async e => {
     const f = e.target.files[0]; if (!f) return;
-    if (f.size > 8e6) return A.toast('A imagem passa de 8 MB');
-    await A.acervo.guardarArquivoComo('logo-grupo', f);
+    e.target.value = '';
+    try { await A.guardarLogo(f); } catch (err) { return A.toast('Logo não aceita: ' + err.message); }
     A.toast('Logo do grupo guardada'); desenharGrupo();
   });
 }
@@ -206,20 +206,21 @@ desenharGrupo();
 
 /* próxima missa: a primeira da agenda ou dos repertórios salvos, a partir de hoje */
 const hoje = A.hoje();
-const meus = A.meusRepertorios().filter(r => r.missa.data);
-const datas = [...new Set([...AG.map(m => m.data), ...meus.map(r => r.missa.data)])].filter(d => A.data(d) >= hoje).sort();
+const meus = A.meusRepertorios().filter(r => A.dataValida(r.missa.data))
+  .sort((a, b) => (a.missa.data + (a.missa.horario || '').padStart(5, '0')).localeCompare(b.missa.data + (b.missa.horario || '').padStart(5, '0')));
+const datas = [...new Set([...AG.map(m => m.data), ...meus.map(r => r.missa.data)])].filter(d => A.dataValida(d) && A.data(d) >= hoje).sort();
 const box = document.getElementById('prox');
 if (datas.length) {
-  const dt = datas[0], ag = AG.find(m => m.data === dt), meu = meus.find(r => r.missa.data === dt);
+  const dt = datas[0], ag = AG.find(m => m.data === dt), doDia = meus.filter(r => r.missa.data === dt), meu = doDia[0];
   const d = A.data(dt), n = A.diasAte(dt);
   const titulo = meu ? (meu.missa.titulo || meu.missa.tempo || 'Missa') : ag.titulo;
   const sub = meu ? [meu.missa.tempo, meu.missa.horario && 'às ' + meu.missa.horario, meu.missa.local].filter(Boolean).join(' · ') : [ag.tempo, ag.horario && 'às ' + ag.horario, ag.local].filter(Boolean).join(' · ');
   box.innerHTML = `<div class="rot">Próxima missa</div>
     <div class="prox"><div class="folhinha" aria-hidden="true"><span>${A.MESES[d.getMonth()].slice(0, 3)}</span><b>${d.getDate()}</b><small>${A.DIAS[d.getDay()]}</small></div>
     <div><h2>${esc(titulo)}</h2><div class="meta">${esc(sub)}</div>
-      ${meu ? '<div class="meta" style="color:var(--verde)">Repertório do seu grupo salvo</div>' : ag && ag.pagina ? '' : '<div class="naopub">Repertório ainda não publicado</div>'}
+      ${meu ? `<div class="meta" style="color:var(--verde)">Repertório do seu grupo salvo${doDia.length > 1 ? ` · e mais ${doDia.length - 1} neste dia (veja em Missas do mês)` : ''}</div>` : ag && ag.pagina ? '' : '<div class="naopub">Repertório ainda não publicado</div>'}
       <div class="acoes2"><span class="pill">${A.contagem(n)}</span>
-      ${meu ? `<a class="btn pri sm" href="montar.html#rep-${esc(meu.id)}">Abrir repertório</a>` : ag && ag.pagina ? `<a class="btn pri sm" href="${esc(ag.pagina)}">Abrir repertório</a>` : `<a class="btn sm" href="montar.html#nova-${esc(dt)}">Montar o repertório</a>`}</div></div></div>`;
+      ${meu ? `<a class="btn pri sm" href="montar.html#rep-${encodeURIComponent(meu.id)}">Abrir repertório</a>` : ag && ag.pagina ? `<a class="btn pri sm" href="${esc(ag.pagina)}">Abrir repertório</a>` : `<a class="btn sm" href="montar.html#nova-${esc(dt)}">Montar o repertório</a>`}</div></div></div>`;
 } else box.innerHTML = '<div class="rot">Próxima missa</div><h2>Nenhuma missa marcada</h2><div class="meta">Monte um repertório e salve: ele aparece aqui.</div>';
 }
 </script>

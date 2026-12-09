@@ -35,6 +35,10 @@
 .naopub{display:inline-flex;align-items:center;gap:8px;color:var(--rose);font-style:italic;border:1px dashed currentColor;border-radius:10px;padding:6px 12px}
 .pubok{color:var(--gold);font-size:16px}
 .cd{font-size:15px;color:var(--muted)}
+.reps{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.reps li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 12px;border-radius:14px;background:var(--papel2)}
+.reps .hr{font-weight:600;color:var(--lazuli);min-width:52px}
+.reps .tt{flex:1;min-width:160px}
 @media(max-width:820px){.lay{grid-template-columns:minmax(0,1fr)}.cal{position:static;max-width:420px;width:100%;justify-self:center}}
 @media(max-width:480px){.mc{grid-template-columns:64px minmax(0,1fr);gap:12px;padding:14px}.mc .dia b{font-size:26px}}
 </style>
@@ -69,13 +73,16 @@
 {
 const A = Cantai, esc = A.esc;
 const AG0 = {{ agenda_json | safe }};
-/* junta a agenda do site com os repertórios que o grupo salvou neste navegador */
-const AG = AG0.map(x => Object.assign({}, x));
-for (const r of A.meusRepertorios().filter(r => r.missa.data)) {
+/* junta a agenda do site com os repertórios que o grupo salvou neste navegador.
+   Cada data tem um cartão; todas as celebrações salvas daquela data aparecem nele, cada uma com o seu horário. */
+const AG = AG0.filter(x => A.dataValida(x.data)).map(x => Object.assign({ meus: [] }, x));
+const minutos = h => { const m = String(h || '').match(/(\d{1,2})\s*[:hH]\s*(\d{0,2})/); return m ? Number(m[1]) * 60 + Number(m[2] || 0) : 9999; };
+for (const r of A.meusRepertorios().filter(r => A.dataValida(r.missa.data))) {
   let x = AG.find(a => a.data === r.missa.data);
-  if (!x) { x = { data: r.missa.data, titulo: r.missa.titulo || r.missa.tempo || 'Missa do grupo', tempo: r.missa.tempo || '', horario: r.missa.horario, local: r.missa.local, cidade: r.missa.cidade }; AG.push(x); }
-  x.meu = r;
+  if (!x) { x = { data: r.missa.data, titulo: r.missa.titulo || r.missa.tempo || 'Missa do grupo', tempo: r.missa.tempo || '', horario: '', local: r.missa.local, cidade: r.missa.cidade, meus: [] }; AG.push(x); }
+  x.meus.push(r);
 }
+AG.forEach(x => x.meus.sort((a, b) => minutos(a.missa.horario) - minutos(b.missa.horario)));
 AG.sort((a, b) => a.data.localeCompare(b.data));
 const hoje = A.hoje();
 const chave = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
@@ -109,7 +116,7 @@ function render() {
   for (let d = 1; d <= dias; d++, c++) {
     if (c && c % 7 === 0) html += '</tr><tr>';
     const x = porDia[d], eHoje = y === hoje.getFullYear() && m - 1 === hoje.getMonth() && d === hoje.getDate();
-    const cls = 'd' + (x ? ' tem' : '') + (x && (x.pagina || x.meu) ? ' pub' : '') + (eHoje ? ' hj' : '');
+    const cls = 'd' + (x ? ' tem' : '') + (x && (x.pagina || x.meus.length) ? ' pub' : '') + (eHoje ? ' hj' : '');
     html += x ? `<td><a class="${cls}" href="#m${x.data}" aria-label="${d}: ${esc(x.titulo)}">${d}</a></td>` : `<td><span class="${cls}">${d}</span></td>`;
   }
   while (c % 7) { html += '<td></td>'; c++; }
@@ -123,11 +130,13 @@ function render() {
     return `<article class="mc${n < 0 ? ' passou' : ''}" id="m${x.data}">
       <div class="dia" aria-hidden="true"><span>${A.MESES[d.getMonth()].slice(0, 3)}</span><b>${d.getDate()}</b><small>${A.DIAS[d.getDay()]}</small></div>
       <div><div class="tl">${esc(x.tempo)}</div><h3>${esc(x.titulo)}</h3><div class="meta">${esc(meta)}</div>
-      <div class="st2">${x.meu
-        ? `<a class="btn pri" href="montar.html#rep-${esc(x.meu.id)}">Abrir o repertório do grupo</a><span class="pubok">${x.meu.itens.filter(s => s.titulo).length} cantos · salvo neste navegador</span>`
-        : x.pagina
+      ${x.meus.length ? `<ul class="reps" aria-label="Repertórios do grupo para este dia">${x.meus.map(r => `<li><span class="hr">${esc(r.missa.horario || '—')}</span>
+          <span class="tt">${esc(r.missa.titulo || r.missa.tempo || 'Missa')}<span class="pubok"> · ${((n) => n === 1 ? '1 canto' : n + ' cantos')(r.itens.filter(s => s.titulo).length)}</span></span>
+          <a class="btn pri sm" href="montar.html#rep-${encodeURIComponent(r.id)}">Abrir<span class="sr"> o repertório das ${esc(r.missa.horario || '')}</span></a></li>`).join('')}</ul>` : ''}
+      <div class="st2">${x.pagina
         ? `<a class="btn pri" href="${esc(x.pagina)}">Abrir repertório</a><span class="pubok">${x.nota ? esc(x.nota) + ' · ' : ''}${x.musicas} músicas</span>`
-        : `<span class="naopub">Repertório ainda não publicado</span><a class="btn sm" href="montar.html#nova-${esc(x.data)}">Montar este repertório</a>`}
+        : x.meus.length ? `<span class="pubok">salvo${x.meus.length > 1 ? 's' : ''} neste navegador</span>` : `<span class="naopub">Repertório ainda não publicado</span>`}
+        <a class="btn sm${x.meus.length || x.pagina ? ' ghost' : ''}" href="montar.html#nova-${esc(x.data)}">${x.meus.length ? 'Montar outro para este dia' : 'Montar este repertório'}</a>
       <span class="cd">${A.contagem(n)}</span></div></div></article>`;
   }).join('') : '<div class="empty">Nenhuma missa cadastrada neste mês.</div>';
 }

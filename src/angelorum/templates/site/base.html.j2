@@ -10,8 +10,7 @@
 <link rel="icon" href="{{ raiz }}assets/cantai-c-mini.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{{ raiz }}assets/cantai-icone.png">
 <meta name="theme-color" content="#f8f1e1">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;700&family=Pirata+One&display=swap" rel="stylesheet">
+<link rel="preload" href="{{ raiz }}assets/fontes-web/EBGaramond-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ raiz }}assets/cantai.css">
 {% block estilo %}{% endblock %}
 </head>
@@ -28,7 +27,7 @@
     <span class="grupo-nome" data-grupo=""></span>
     <ul>
       {% for chave, rotulo, curto, href in menu %}
-      <li><a class="lk" href="{{ raiz }}{{ href }}"{% if pagina == chave %} aria-current="page"{% endif %}>{{ icones[chave] | safe }}<span class="lg">{{ rotulo }}</span><span class="ct" aria-hidden="true">{{ curto }}</span></a></li>
+      <li><a class="lk" href="{{ raiz }}{{ href }}" aria-label="{{ rotulo }}"{% if pagina == chave %} aria-current="page"{% endif %}>{{ icones[chave] | safe }}<span class="lg">{{ rotulo }}</span><span class="ct" aria-hidden="true">{{ curto }}</span></a></li>
       {% endfor %}
     </ul>
   </div>

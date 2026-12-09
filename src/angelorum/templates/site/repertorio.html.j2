@@ -100,10 +100,11 @@ who.addEventListener('change', () => { A.gravar('who', who.value); render(); });
 conf.addEventListener('change', () => { A.gravar('conf', conf.checked); render(); });
 
 /* "Usar como base": leva este repertório para a página Montar repertório */
-$('base').addEventListener('click', () => {
-  const r = A.rascunho();
-  r.itens = D.rep.map(m => ({ momento: m.momento.replace(/\s+(I|II|III|IV|V)$/, ''), titulo: m.titulo, autor: m.autor, links: m.links, busca: false, talvez: m.talvez, mat: '' }));
-  A.salvarRascunho(r);
+/* abre como um rascunho NOVO: o repertório que o grupo estava montando continua guardado */
+$('base').addEventListener('click', e => {
+  try {
+    A.novoRascunho({ itens: D.rep.map(m => ({ momento: m.momento.replace(/\s+(I|II|III|IV|V)$/, ''), titulo: m.titulo, autor: m.autor, links: A.limparLinks(m.links), busca: false, talvez: m.talvez, mat: '' })) });
+  } catch (err) { e.preventDefault(); A.toast('Não foi possível abrir no Montar repertório: ' + err.message); }
 });
 render();
 }

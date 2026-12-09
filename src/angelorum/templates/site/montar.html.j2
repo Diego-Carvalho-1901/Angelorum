@@ -72,6 +72,13 @@ pre.zap{white-space:pre-wrap;font:13px/1.45 "JetBrains Mono",ui-monospace,monosp
 @keyframes chama{50%{box-shadow:inset 0 1px 0 #fff8,0 0 0 6px #e9c76633,0 12px 28px #b8862a55}}
 .prog{min-height:24px;margin-top:10px;color:var(--suave);font-size:15px;text-align:center}
 .prog a{color:var(--rubrica);font-weight:600}
+.prog .omit{text-align:left;margin:10px 0 0;padding:12px 14px;border:1.5px solid var(--rubrica);border-radius:14px;background:color-mix(in srgb,var(--rubrica) 7%,var(--cartao));color:var(--tinta)}
+.prog .omit ul{margin:6px 0 10px;padding-left:20px}
+.estado{font-size:15px;color:var(--suave);min-height:20px}
+.estado.erro{color:var(--rubrica);font-weight:600}
+.rasc{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--papel2)}
+.rasc select{width:auto;flex:1;min-width:200px}
+.rasc .mo{width:100%;font-size:15px}
 @media(max-width:960px){.lay{grid-template-columns:minmax(0,1fr)}.prev{position:static}.folha{max-height:none}}
 @media(max-width:520px){.campos,.livre{grid-template-columns:minmax(0,1fr)}.sl1{grid-template-columns:minmax(0,1fr) auto}.sl1 .no{display:none}}
 </style>
@@ -107,6 +114,12 @@ pre.zap{white-space:pre-wrap;font:13px/1.45 "JetBrains Mono",ui-monospace,monosp
           <button class="btn sm" type="button" id="usar">Usar como base</button>
           <button class="btn sm ghost" type="button" id="limpar">Começar do zero</button>
         </div>
+        <div class="rasc" id="rasc" hidden>
+          <div class="mo">Rascunhos em andamento <span class="dica">(outras missas que você começou e ainda não salvou)</span></div>
+          <label for="f-rasc" class="sr">Rascunho</label><select id="f-rasc"></select>
+          <button class="btn sm" type="button" id="abrir-rasc">Abrir</button>
+          <button class="btn sm ghost" type="button" id="desc-rasc">Descartar</button>
+        </div>
       </div>
       <ol class="slots" id="slots"></ol>
       <button class="btn addm" type="button" id="addm"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 2h2v5h5v2H9v5H7V9H2V7h5z"/></svg>Adicionar momento</button>
@@ -126,10 +139,14 @@ pre.zap{white-space:pre-wrap;font:13px/1.45 "JetBrains Mono",ui-monospace,monosp
       <div class="acoes">
         <div class="falt" id="falt" aria-live="polite"></div>
         <button class="btn pri" type="button" id="salvar">Salvar nos meus repertórios</button>
+        <div class="estado" id="estado" aria-live="polite"></div>
         <button class="btn" type="button" id="cp-zap"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 1h8a2 2 0 012 2v8h-2V3H5zM2 5h8a1 1 0 011 1v8a1 1 0 01-1 1H2a1 1 0 01-1-1V6a1 1 0 011-1zm1 2v6h6V7z"/></svg>Copiar mensagem para o WhatsApp</button>
         <a class="btn ghost" href="#pdf">Ir para o PDF do repertório ↓</a>
         <details><summary>Ver a mensagem do WhatsApp</summary><pre class="zap" id="zap"></pre></details>
         <details><summary>Para quem mantém o site</summary><p class="dica">O botão abaixo copia o repertório no formato de arquivo do projeto (<code>data/missa-AAAA-MM-DD.json</code>), para publicá-lo em Missas do mês.</p><button class="btn sm" type="button" id="cp-json" style="margin-top:8px">Copiar arquivo do repertório</button></details>
+        <details><summary>Cópia deste repertório</summary><p class="dica">Baixe um arquivo com este repertório para guardar ou abrir em outro aparelho (no Cantai, em Montar repertório).</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><button class="btn sm" type="button" id="exp-rep">Baixar cópia (.json)</button>
+          <label class="btn sm ghost" style="cursor:pointer">Abrir uma cópia…<input type="file" id="imp-rep" accept="application/json,.json" hidden></label></div></details>
       </div>
     </aside>
   </div>
@@ -152,11 +169,30 @@ const SOBE = svg('M8 3l5 5-1 1-3.3-3.3V14H7.3V5.7L4 9 3 8z'), DESCE = svg('M8 13
 let R = A.rascunho();
 let PROPRIAS = [], MAT = new Map();
 
-/* #rep-<id>: abrir um repertório salvo · #nova-AAAA-MM-DD: começar um novo naquela data */
+/* #rep-<id>: abrir um repertório salvo · #nova-AAAA-MM-DD: começar (ou continuar) o rascunho daquela data.
+   Nunca apaga o rascunho que estava aberto: ele continua em "Rascunhos em andamento". */
 (function lerHash() {
-  const h = location.hash.slice(1);
-  if (h.startsWith('rep-')) { const r = A.meusRepertorios().find(x => x.id === h.slice(4)); if (r) { R = JSON.parse(JSON.stringify(r)); R.pdf = R.pdf || A.rascunhoNovo().pdf; A.salvarRascunho(R); } }
-  if (h.startsWith('nova-')) { R = A.rascunhoNovo(); R.missa.data = h.slice(5); A.salvarRascunho(R); }
+  const h = decodeURIComponent(location.hash.slice(1));
+  const avisarAnterior = ant => { if (ant) setTimeout(() => A.toast(`O rascunho anterior (${A.ddmm(ant.missa.data) || 'sem data'}) continua guardado em "Rascunhos em andamento".`), 400); };
+  if (h.startsWith('rep-')) {
+    const salvo = A.meusRepertorios().find(x => x.id === h.slice(4));
+    if (!salvo) return setTimeout(() => A.toast('Esse repertório não está salvo neste navegador.'), 400);
+    const ant = A.rascunhoPendente(R) && R.id !== salvo.id ? R : null;
+    const editado = A.rascunhos().find(x => x.id === salvo.id);
+    if (editado && A.rascunhoPendente(editado)) { R = editado; setTimeout(() => A.toast('Você tinha alterações ainda não salvas neste repertório: elas foram mantidas.'), 400); }
+    else R = JSON.parse(JSON.stringify(salvo));
+    guardar({ editou: false }); avisarAnterior(ant);
+  }
+  if (h.startsWith('nova-')) {
+    const dt = h.slice(5);
+    if (!A.dataValida(dt)) { history.replaceState(null, '', location.pathname); return setTimeout(() => A.toast('O link tem uma data inválida. O repertório que estava aberto foi mantido.'), 400); }
+    const salvos = A.meusRepertorios();
+    const doDia = A.rascunhos().find(x => x.missa.data === dt && !salvos.some(s => s.id === x.id) && A.rascunhoTemConteudo(x));
+    if (doDia) { R = doDia; guardar({ editou: false }); setTimeout(() => A.toast(`Continuando o rascunho de ${A.ddmm(dt)}.`), 400); return; }
+    if (R.missa.data === dt && !A.rascunhoTemConteudo(R) && !salvos.some(s => s.id === R.id)) return;
+    const ant = A.rascunhoPendente(R, salvos) ? R : null;
+    R = A.rascunhoNovo(); R.missa.data = dt; guardar({ editou: false }); avisarAnterior(ant);
+  }
 })();
 if (!R.missa.grupo && A.perfil().grupo) R.missa.grupo = A.perfil().grupo;
 
@@ -171,6 +207,33 @@ opcoesBase();
 
 const temposDaMissa = () => { const t = (R.missa.tempo + ' ' + R.missa.titulo).toLowerCase(); return B.tempos.map(x => x.nome).filter(n => t.includes(n.toLowerCase())); };
 const chaveDe = s => s.mat || 'b:' + A.chave(s.titulo);
+/* guarda o rascunho; se o navegador recusar, mostra um aviso fixo com a saída (baixar cópia) */
+function guardar(op) {
+  const ok = A.salvarRascunho(R, op);
+  A.avisoFixo('aviso-rasc', ok ? '' : `<b>As alterações não estão sendo guardadas neste navegador</b> (${esc(A.erroRascunho && A.erroRascunho.message || 'erro desconhecido')}).
+    O repertório continua aberto nesta página: não feche ainda. <button type="button" class="btn sm" onclick="document.getElementById('exp-rep').click()">Baixar cópia deste repertório</button>`);
+  mostrarEstado(); return ok;
+}
+function mostrarEstado() {
+  const e = document.getElementById('estado'); if (!e) return;
+  const salvo = A.meusRepertorios().find(x => x.id === R.id), pend = A.rascunhoPendente(R);
+  e.className = 'estado';
+  if (A.erroRascunho) { e.className = 'estado erro'; e.textContent = 'Atenção: alterações ainda não guardadas.'; }
+  else if (salvo && !pend) e.textContent = '✓ Salvo nos meus repertórios.';
+  else if (salvo) e.textContent = 'Há alterações que ainda não foram salvas nos meus repertórios.';
+  else if (A.rascunhoTemConteudo(R)) e.textContent = 'Rascunho guardado neste navegador · ainda não salvo nos meus repertórios.';
+  else e.textContent = '';
+}
+function opcoesRascunhos() {
+  const salvos = A.meusRepertorios(), outros = A.rascunhos().filter(x => x.id !== R.id && A.rascunhoPendente(x, salvos));
+  $('rasc').hidden = !outros.length;
+  $('f-rasc').innerHTML = outros.map(x => `<option value="${esc(x.id)}">${esc(A.ddmm(x.missa.data) || 'sem data')}${x.missa.horario ? ' ' + esc(x.missa.horario) : ''} · ${esc(x.missa.titulo || x.missa.tempo || 'Sem título')} · ${x.itens.filter(s => s.titulo).length} cantos${salvos.some(s => s.id === x.id) ? ' (alterações não salvas)' : ''}</option>`).join('');
+}
+function trocarPara(r) {
+  R = r; CAMPOS.forEach(c => $('f-' + c).value = R.missa[c] || ''); $('f-cab').value = R.pdf.cabecalho || ''; $('f-grupo').dataset.ant = R.missa.grupo;
+  guardar({ editou: false }); desenharSimbolos(); render(false); opcoesRascunhos();
+  history.replaceState(null, '', A.meusRepertorios().some(x => x.id === R.id) ? '#rep-' + R.id : location.pathname);
+}
 function rotulos() {
   const tot = {}, vistos = {};
   R.itens.forEach(s => { if (s.titulo) tot[s.momento] = (tot[s.momento] || 0) + 1; });
@@ -233,7 +296,7 @@ function renderPrevia() {
   $('zap').textContent = textoZap();
 }
 
-function render() { renderSlots(); renderPrevia(); A.salvarRascunho(R); }
+function render(salvar = true) { renderSlots(); renderPrevia(); if (salvar) guardar(); else mostrarEstado(); }
 
 function textoZap() {
   const m = R.missa, rs = rotulos(), sep = '----- // ----- // -----';
@@ -241,7 +304,7 @@ function textoZap() {
   R.itens.forEach((s, i) => {
     if (!s.titulo) return;
     t += `\n*${rs[i]}${s.talvez ? ' (Talvez)' : ''}: ${s.titulo}${s.autor ? ' (' + s.autor + ')' : ''}*\n`;
-    if (!s.busca) s.links.forEach(([r, u], j) => { t += (j && r ? r + '\n' : '') + u + '\n'; });
+    if (!s.busca) A.limparLinks(s.links).forEach(([r, u], j) => { t += (j && r ? r + '\n' : '') + u + '\n'; });
     t += `\n${sep}\n`;
   });
   if (m.local || m.horario || m.chegada) {
@@ -260,7 +323,7 @@ function arquivoJson() {
     ensaios: [],
     repertorio: R.itens.map((s, i) => [s, i]).filter(([s]) => s.titulo).map(([s, i]) => Object.assign(
       { momento: rs[i], titulo: s.titulo, autor: s.autor || 'Autor não informado' }, s.talvez ? { a_confirmar: true } : {},
-      { links: (s.links.length ? s.links : [A.linkBusca(s.titulo, s.autor)]).map(([rotulo, url]) => ({ rotulo, url })) }))
+      { links: (A.limparLinks(s.links).length ? A.limparLinks(s.links) : [A.linkBusca(s.titulo, s.autor)]).map(([rotulo, url]) => ({ rotulo, url })) }))
   }, null, 2) + '\n';
 }
 
@@ -270,28 +333,29 @@ function desenharSimbolos() {
   $('simbolos').innerHTML = CantaiSimbolos.map(s => `<label class="simb"><input type="radio" name="simb" value="${s.id}"${R.pdf.simbolo === s.id ? ' checked' : ''}>${prev(s)}<span>${esc(s.nome)}</span></label>`).join('')
     + `<label class="simb" id="simb-grupo"><input type="radio" name="simb" value="grupo"${R.pdf.simbolo === 'grupo' ? ' checked' : ''}><span id="logo-pv" style="width:76px;height:76px;display:grid;place-items:center;border:1.5px dashed var(--linha);border-radius:12px">+</span><span>Logo do meu grupo</span></label>
        <input type="file" id="logo-arq" accept="image/*" hidden>`;
-  A.acervo.arquivo('logo-grupo').then(b => { if (b) $('logo-pv').outerHTML = `<img src="${URL.createObjectURL(b)}" alt="" style="width:76px;height:76px;object-fit:contain">`; }).catch(() => {});
+  A.urlLogo().then(u => { if (u && $('logo-pv')) $('logo-pv').outerHTML = `<img src="${u}" alt="" style="width:76px;height:76px;object-fit:contain">`; }).catch(() => {});
 }
 $('simbolos').addEventListener('change', async e => {
   if (e.target.name !== 'simb') return;
-  R.pdf.simbolo = e.target.value; A.salvarRascunho(R);
+  R.pdf.simbolo = e.target.value; guardar();
   if (R.pdf.simbolo === 'grupo' && !(await A.acervo.arquivo('logo-grupo').catch(() => null))) $('logo-arq').click();
 });
 $('simbolos').addEventListener('click', e => { if (e.target.closest('#simb-grupo') && R.pdf.simbolo === 'grupo') setTimeout(async () => { if (!(await A.acervo.arquivo('logo-grupo').catch(() => null))) $('logo-arq').click(); }); });
 document.addEventListener('change', async e => {
   if (e.target.id !== 'logo-arq') return;
   const f = e.target.files[0]; if (!f) return;
-  if (f.size > 8e6) return A.toast('A imagem passa de 8 MB');
-  await A.acervo.guardarArquivoComo('logo-grupo', f); A.toast('Logo do grupo guardada'); desenharSimbolos();
+  e.target.value = '';
+  try { await A.guardarLogo(f); } catch (err) { return A.toast('Logo não aceita: ' + err.message); }
+  A.toast('Logo do grupo guardada'); desenharSimbolos();
 });
 
 /* ---- eventos ---- */
 CAMPOS.forEach(c => { const el = $('f-' + c); el.value = R.missa[c] || ''; el.addEventListener('input', () => {
-  R.missa[c] = el.value; if (c === 'tempo' || c === 'titulo') renderSlots(); renderPrevia(); A.salvarRascunho(R);
+  R.missa[c] = el.value; if (c === 'tempo' || c === 'titulo') renderSlots(); renderPrevia(); guardar();
   if (c === 'grupo') { const p = A.perfil(); if (!p.grupo || p.grupo === el.dataset.ant) A.salvarPerfil(Object.assign(p, { grupo: el.value })); el.dataset.ant = el.value; }
 }); });
 $('f-grupo').dataset.ant = R.missa.grupo;
-$('f-cab').value = R.pdf.cabecalho || ''; $('f-cab').addEventListener('input', e => { R.pdf.cabecalho = e.target.value; A.salvarRascunho(R); });
+$('f-cab').value = R.pdf.cabecalho || ''; $('f-cab').addEventListener('input', e => { R.pdf.cabecalho = e.target.value; guardar(); });
 
 const marcar = i => { const li = $('slots').children[i]; if (li) { li.classList.remove('mexeu'); void li.offsetWidth; li.classList.add('mexeu'); } };
 $('slots').addEventListener('change', e => {
@@ -310,12 +374,19 @@ $('slots').addEventListener('change', e => {
 $('slots').addEventListener('input', e => {
   const li = e.target.closest('.slot'), k = e.target.dataset.k; if (!li || !['titulo', 'autor', 'url'].includes(k)) return;
   const s = R.itens[Number(li.dataset.i)];
-  if (k === 'url') { s.links = e.target.value.trim() ? [['Ouvir', e.target.value.trim()]] : []; s.busca = false; }
+  if (k === 'url') {
+    const v = e.target.value.trim(), ok = A.urlSegura(v);
+    s.links = ok ? [['Ouvir', ok]] : []; s.busca = false;
+    e.target.setCustomValidity(v && !ok ? 'Use um endereço que comece com https://' : '');
+  }
   else s[k] = e.target.value;
   s.livre = true; if (!s.mat || !s.mat.startsWith('u:')) s.mat = '';
-  renderPrevia(); A.salvarRascunho(R);
+  renderPrevia(); guardar();
 });
-$('slots').addEventListener('focusout', e => { if (['titulo', 'url'].includes(e.target.dataset.k)) renderSlots(); });
+$('slots').addEventListener('focusout', e => {
+  if (e.target.dataset.k === 'url' && e.target.value.trim() && !A.urlSegura(e.target.value)) A.toast('Link ignorado: use um endereço que comece com https://');
+  if (['titulo', 'url'].includes(e.target.dataset.k)) renderSlots();
+});
 $('slots').addEventListener('click', async e => {
   const b = e.target.closest('button[data-a]'); if (!b) return;
   const i = Number(b.closest('.slot').dataset.i), it = R.itens, s = it[i];
@@ -344,18 +415,53 @@ $('usar').addEventListener('click', () => {
   const v = $('f-base').value; if (!v) return A.toast('Escolha um repertório na lista');
   if (v.startsWith('m:')) { const r = A.meusRepertorios().find(x => x.id === v.slice(2)); R.itens = JSON.parse(JSON.stringify(r.itens)); }
   else { const p = PUB[Number(v.slice(2))]; R.itens = p.rep.map(m => ({ momento: m.momento.replace(/\s+(I|II|III|IV|V)$/, ''), titulo: m.titulo, autor: m.autor, links: m.links, busca: false, talvez: m.talvez, mat: '' })); }
+  if (v.startsWith('p:')) R.itens.forEach(s => s.links = A.limparLinks(s.links));
   render(); A.toast('Repertório carregado. Agora é só trocar o que precisar.');
 });
 $('limpar').addEventListener('click', () => {
   const b = $('limpar');
   if (R.itens.some(s => s.titulo) && b.dataset.ok !== '1') { b.dataset.ok = '1'; b.textContent = 'Toque de novo para apagar'; setTimeout(() => { b.dataset.ok = ''; b.textContent = 'Começar do zero'; }, 3000); return; }
-  R = A.rascunhoNovo(); CAMPOS.forEach(c => $('f-' + c).value = R.missa[c] || ''); $('f-cab').value = ''; b.dataset.ok = ''; b.textContent = 'Começar do zero'; desenharSimbolos(); render();
-  history.replaceState(null, '', location.pathname);
+  const velho = R.id, salvo = A.meusRepertorios().some(x => x.id === velho);
+  b.dataset.ok = ''; b.textContent = 'Começar do zero';
+  trocarPara(A.rascunhoNovo());
+  if (!salvo) A.descartarRascunho(velho);   // repertórios já salvos continuam em Meus repertórios
+  opcoesRascunhos();
 });
 $('salvar').addEventListener('click', () => {
   if (!R.missa.data) { $('f-data').focus(); return A.toast('Escolha a data da missa para salvar'); }
-  A.salvarRepertorio(R); A.salvarRascunho(R); opcoesBase(); history.replaceState(null, '', '#rep-' + R.id);
+  if (!A.dataValida(R.missa.data)) { $('f-data').focus(); return A.toast('A data da missa não é válida'); }
+  try { A.salvarRepertorio(R); }
+  catch (err) {
+    console.error(err);
+    A.avisoFixo('aviso-rasc', `<b>O repertório NÃO foi salvo:</b> ${esc(err.message)}. Ele continua aberto nesta página.
+      Libere espaço (apague repertórios antigos ou partituras grandes) e tente de novo, ou <button type="button" class="btn sm" onclick="document.getElementById('exp-rep').click()">baixe uma cópia</button>.`);
+    $('estado').className = 'estado erro'; $('estado').textContent = 'Não foi salvo: ' + err.message + '.';
+    return A.toast('Não foi possível salvar o repertório');
+  }
+  guardar({ editou: false }); opcoesBase(); opcoesRascunhos(); history.replaceState(null, '', '#rep-' + R.id);
+  A.avisoFixo('aviso-rasc', '');
   A.toast('Repertório salvo! Ele aparece em Missas do mês.');
+});
+$('abrir-rasc').addEventListener('click', () => { const r = A.rascunhos().find(x => x.id === $('f-rasc').value); if (r) { trocarPara(r); A.toast('Rascunho aberto'); } });
+$('desc-rasc').addEventListener('click', () => {
+  const b = $('desc-rasc'); if (!$('f-rasc').value) return;
+  if (b.dataset.ok !== '1') { b.dataset.ok = '1'; b.textContent = 'Toque de novo para descartar'; setTimeout(() => { b.dataset.ok = ''; b.textContent = 'Descartar'; }, 3000); return; }
+  A.descartarRascunho($('f-rasc').value); b.dataset.ok = ''; b.textContent = 'Descartar'; opcoesRascunhos(); A.toast('Rascunho descartado');
+});
+$('exp-rep').addEventListener('click', () => {
+  const nome = A.nomeArquivoPdf(R).replace(/\.pdf$/, '') + '.cantai.json';
+  A.baixarArquivo(new Blob([JSON.stringify({ formato: 'cantai-copia', versao: 1, criada: new Date().toISOString(), rascunhos: [R] })], { type: 'application/json' }), nome);
+  A.toast('Cópia do repertório baixada');
+});
+$('imp-rep').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const c = JSON.parse(await f.text());
+    const lista = [...(Array.isArray(c.rascunhos) ? c.rascunhos : []), ...(Array.isArray(c.repertorios) ? c.repertorios : [])].map(A.normalizarRepertorio).filter(Boolean);
+    if (!c || c.formato !== 'cantai-copia' || !lista.length) throw new Error('o arquivo não tem um repertório do Cantai');
+    const r = lista[0]; r.id = A.uid(); delete r.salvo;
+    trocarPara(r); A.toast('Cópia aberta como um novo rascunho');
+  } catch (err) { A.toast('Não foi possível abrir: ' + (err instanceof SyntaxError ? 'o arquivo não é uma cópia do Cantai' : err.message)); }
 });
 $('cp-zap').addEventListener('click', () => A.copiar(textoZap(), 'Mensagem copiada: é só colar no grupo'));
 $('cp-json').addEventListener('click', () => A.copiar(arquivoJson(), 'Arquivo copiado'));
@@ -364,13 +470,26 @@ $('baixar').addEventListener('click', async () => {
   const b = $('baixar'), prog = $('prog');
   if (!R.itens.some(s => s.titulo)) return A.toast('Escolha pelo menos um canto');
   if (R.missa.grupo && !A.perfil().grupo) A.salvarPerfil(Object.assign(A.perfil(), { grupo: R.missa.grupo }));
-  b.classList.add('carregando'); prog.textContent = 'Preparando…';
+  b.classList.add('carregando'); prog.textContent = 'Conferindo as partituras…';
   try {
-    const bytes = await A.gerarPdfRepertorio(R, t => prog.textContent = t);
-    const blob = new Blob([bytes], { type: 'application/pdf' }), url = URL.createObjectURL(blob), nome = A.nomeArquivoPdf(R);
-    const a = document.createElement('a'); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove();
-    prog.innerHTML = `PDF pronto (${(blob.size / 1024).toFixed(0)} KB). Se o download não começou, <a href="${url}" download="${esc(nome)}" target="_blank" rel="noopener">toque aqui para baixar</a>.`;
-    A.toast('PDF do repertório gerado!');
+    const conf = await A.conferirPdfRepertorio(R);
+    if (conf.problemas.length) { prog.textContent = 'O PDF ficaria pesado demais para gerar no navegador: ' + conf.problemas.join('; ') + '. Tire algumas partituras grandes dos cantos e tente de novo.'; return; }
+    const res = await A.gerarPdfRepertorio(R, t => prog.textContent = t);
+    const blob = new Blob([res.bytes], { type: 'application/pdf' }), nome = A.nomeArquivoPdf(R);
+    if (prog.dataset.url) URL.revokeObjectURL(prog.dataset.url);
+    const url = URL.createObjectURL(blob); prog.dataset.url = url;
+    const resumo = `${res.paginas} páginas · ${res.incluidos} partitura${res.incluidos === 1 ? '' : 's'} incluída${res.incluidos === 1 ? '' : 's'} · ${(blob.size / 1024).toFixed(0)} KB`;
+    const baixar = () => { const a = document.createElement('a'); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); };
+    if (res.omitidos.length) {
+      prog.innerHTML = `<div class="omit" role="alert"><b>Atenção: ${res.omitidos.length} arquivo${res.omitidos.length > 1 ? 's ficaram' : ' ficou'} fora do PDF</b> (${resumo})<ul>${res.omitidos.map(o => `<li><b>${esc(o.musica)}</b> — ${esc(o.arquivo)}: ${esc(o.motivo)}</li>`).join('')}</ul>
+        Confira essas partituras no acervo. <button type="button" class="btn sm" id="baixar-assim">Baixar o PDF assim mesmo</button></div>`;
+      $('baixar-assim').addEventListener('click', () => { baixar(); A.toast('PDF baixado (com partituras faltando)'); });
+      A.toast('Algumas partituras ficaram de fora: confira a lista');
+    } else {
+      baixar();
+      prog.innerHTML = `PDF pronto: ${resumo}. Se o download não começou, <a href="${url}" download="${esc(nome)}" target="_blank" rel="noopener">toque aqui para baixar</a>.`;
+      A.toast('PDF do repertório gerado!');
+    }
   } catch (err) {
     console.error(err); prog.textContent = 'Não foi possível gerar o PDF: ' + (err && err.message || err);
   } finally { b.classList.remove('carregando'); }
@@ -382,9 +501,12 @@ async function carregarAcervo() {
   PROPRIAS = recs.filter(r => r.propria).map(r => ({ v: r.id, k: r.id, id: r.id, titulo: r.titulo, autor: r.autor || '', momentos: r.momentos || [], tempos: r.tempos || [],
     links: r.links || [], busca: false, propria: true }));
 }
+/* um link #rep-… ou #nova-… aberto com a página já aberta: recarrega para aplicar as mesmas regras */
+addEventListener('hashchange', () => { if (/^#(rep|nova)-/.test(location.hash)) location.reload(); });
 desenharSimbolos();
-render();
-carregarAcervo().then(render);
+opcoesRascunhos();
+render(false);
+carregarAcervo().then(() => render(false));
 }
 </script>
 {% endblock %}

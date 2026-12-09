@@ -104,7 +104,12 @@ function pilula() {
 
 function chips() {
   const el = document.getElementById('chips');
-  if (estado.modo === 'acervo') { el.innerHTML = ''; return; }
+  if (estado.modo === 'acervo') {
+    el.innerHTML = `<button type="button" class="chip" data-copia>${A.ico.baixar}Baixar cópia de segurança</button>
+      <label class="chip" style="cursor:pointer">${A.ico.mais}Restaurar uma cópia…<input type="file" id="restaurar" accept="application/json,.json" hidden></label>
+      <span class="dica" style="align-self:center">A cópia leva músicas, cifras, partituras e repertórios salvos para outro aparelho ou navegador.</span>`;
+    return;
+  }
   const gs = grupos(), total = new Set(gs.flatMap(g => g.musicas.map(m => m.chaveMat))).size;
   const um = (nome, n, cor) => `<button type="button" class="chip" data-f="${esc(nome)}" aria-pressed="${estado.filtro === nome}">${cor ? `<i style="background:${cor}"></i>` : ''}${esc(nome)} <small>${n}</small></button>`;
   el.innerHTML = um('Todos', total) + gs.map(g => um(g.nome, g.musicas.length, g.cor)).join('');
@@ -155,8 +160,15 @@ document.getElementById('seg').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   estado.modo = b.dataset.modo; estado.filtro = 'Todos'; history.replaceState(null, '', '#' + estado.modo); render();
 });
-document.getElementById('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; estado.filtro = b.dataset.f; render(); });
+document.getElementById('chips').addEventListener('click', e => { const b = e.target.closest('.chip[data-f]'); if (!b) return; estado.filtro = b.dataset.f; render(); });
 document.getElementById('q').addEventListener('input', e => { estado.q = e.target.value; render(); });
+document.addEventListener('change', async e => {
+  if (e.target.id !== 'restaurar') return;
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  A.toast('Restaurando a cópia…');
+  try { const r = await A.restaurarCopia(f); await carregarAcervo(); render(); A.toast(`Cópia restaurada: ${r.musicas} músicas, ${r.arquivos} arquivos, ${r.repertorios} repertórios`); }
+  catch (err) { A.toast('Não foi possível restaurar: ' + err.message); }
+});
 document.getElementById('nova').addEventListener('click', async () => {
   const mom = estado.modo === 'momentos' && estado.filtro !== 'Todos' ? [estado.filtro] : [];
   const r = await A.editarMaterial({ momentos: mom }, { nova: true });
@@ -170,7 +182,8 @@ document.getElementById('res').addEventListener('click', async e => {
   if (b.dataset.a === 'editar') return editar();
   if (b.dataset.a === 'ver') return A.verMaterial(mus, editar);
   if (b.dataset.a === 'add') {
-    A.adicionarAoRascunho(Object.assign({}, m, { mat: m.chaveMat }), b.dataset.mom);
+    try { A.adicionarAoRascunho(Object.assign({}, m, { mat: m.chaveMat }), b.dataset.mom); }
+    catch (err) { return A.toast('Não foi possível guardar no repertório: ' + err.message); }
     A.toast(`"${m.titulo}" foi para ${b.dataset.mom} no seu repertório`);
     b.outerHTML = `<a href="montar.html">${A.ico.play}Adicionada · abrir repertório</a>`;
   }
