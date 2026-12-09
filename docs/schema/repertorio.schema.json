@@ -75,7 +75,7 @@
                     "required": ["voz", "cantores"],
                     "properties": {
                       "voz": { "type": "string", "examples": ["Soprano", "Contralto", "Tenor", "Baixo"] },
-                      "cantores": { "type": "string", "description": "Nomes separados por vírgula e/ou \" e \"", "examples": ["Laura, Brenda e Deniele"] }
+                      "cantores": { "type": "string", "description": "Nomes separados por vírgula e/ou \" e \"", "examples": ["Ana, Beatriz e Clara"] }
                     }
                   }
                 }

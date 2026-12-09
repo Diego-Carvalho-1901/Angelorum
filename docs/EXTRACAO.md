@@ -1,7 +1,12 @@
 # Extração: do texto do WhatsApp para o JSON
 
-Registro de como cada informação das mensagens originais (`data/fonte/`) foi parar em
-`data/missa-2026-12-13.json`. Serve para conferência e como referência para as próximas missas.
+Registro de como cada informação das mensagens originais foi parar em `data/missa-2026-12-13.json`. Serve para
+conferência e como referência para as próximas missas.
+
+> **Privacidade (versão 2.1).** As mensagens originais do WhatsApp **não ficam mais no repositório**: quem mantém o
+> site guarda essas mensagens em `data/fonte/`, pasta ignorada pelo Git (`.gitignore`). No repertório de exemplo, os
+> nomes dos cantores foram **trocados por nomes fictícios**, porque não há autorização registrada das pessoas para
+> publicá-los. Os demais dados (celebração, paróquia, horários) são de uma missa pública.
 
 ## 1. Cabeçalho e informações da missa
 
@@ -51,17 +56,17 @@ Resumo: **14 músicas**, **4 a confirmar** (III, VIII, IX, XIII), **3 com divis�
 
 | Voz | Cantores |
 |---|---|
-| Soprano | Laura, Brenda e Deniele |
-| Contralto | Danyele |
-| Tenor | Márcio |
-| Baixo | Diego |
+| Soprano | Ana, Beatriz e Clara |
+| Contralto | Débora |
+| Tenor | Marcos |
+| Baixo | Davi |
 
 ## 5. O que foi mantido exatamente como veio
 
 - Todas as URLs, inclusive os parâmetros de rastreamento (`?si=…`, `?is=…`, `?vrfl=…`), para não arriscar quebrar
   algum link.
 - A ordem das músicas.
-- Os nomes dos cantores, com a grafia que o grupo usa (Deniele e Danyele são pessoas diferentes).
+- A divisão de vozes de cada canto. Os **nomes** dos cantores foram trocados por nomes fictícios na versão 2.1.
 
 ## 6. O que não foi feito
 

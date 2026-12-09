@@ -12,3 +12,6 @@ venv/
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Mensagens originais do grupo (dados pessoais): ficam só na máquina de quem mantém o site
+data/fonte/
