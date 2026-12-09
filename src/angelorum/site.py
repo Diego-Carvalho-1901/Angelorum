@@ -18,6 +18,7 @@ Saída (pasta dist/):
 
 from __future__ import annotations
 
+import base64
 import io
 import json
 import shutil
@@ -31,6 +32,19 @@ from .dados import Repertorio, para_dict_site
 
 TEMPLATES = Path(__file__).parent / "templates"
 ESTATICOS = TEMPLATES / "static"
+SITE = "Cantai"
+
+# Fontes embutidas no PDF gerado pelo navegador (pdf-repertorio.js). Vão em base64 dentro de
+# assets/fontes.js porque o site também precisa funcionar aberto direto do disco (file://),
+# onde fetch() de arquivos locais é bloqueado; um <script> continua funcionando.
+FONTES_PDF = {
+    "pirata": "PirataOne-Regular.ttf",
+    "garamond": "EBGaramond-Regular.ttf",
+    "garamondItalico": "EBGaramond-Italic.ttf",
+    "garamondSemi": "EBGaramond-SemiBold.ttf",
+    "mono": "JetBrainsMono-Regular.ttf",
+    "monoNegrito": "JetBrainsMono-Bold.ttf",
+}
 
 # (chave, rótulo, rótulo curto para a barra do celular, arquivo)
 MENU = [
@@ -61,7 +75,14 @@ def _ambiente() -> Environment:
 
 
 def _contexto(grupo: str, pagina: str, raiz: str = "") -> dict:
-    return {"grupo": grupo, "pagina": pagina, "raiz": raiz, "menu": MENU}
+    return {"site": SITE, "grupo": grupo, "pagina": pagina, "raiz": raiz, "menu": MENU}
+
+
+def fontes_js() -> str:
+    """assets/fontes.js: as fontes do PDF e a imagem do C iluminado da capa, em base64."""
+    dados = {k: base64.b64encode((ESTATICOS / "fontes" / v).read_bytes()).decode() for k, v in FONTES_PDF.items()}
+    dados["capa"] = base64.b64encode((ESTATICOS / "cantai-c.png").read_bytes()).decode()
+    return "/* Gerado por angelorum.site — fontes (SIL OFL) e imagem da capa para o PDF do repertório. */\nwindow.CantaiFontes=" + json.dumps(dados) + ";\n"
 
 
 def renderizar_repertorio(rep: Repertorio, env: Environment | None = None) -> str:
@@ -107,10 +128,9 @@ def gerar_site(agenda: Agenda, biblioteca: Biblioteca, logo: Path, dist: Path) -
         destino.write_text(html, encoding="utf-8")
         gerados.append(destino)
     assets = dist / "assets"
-    assets.mkdir(exist_ok=True)
-    for nome in ("angelorum.css", "angelorum.js"):
-        shutil.copyfile(ESTATICOS / nome, assets / nome)
-        gerados.append(assets / nome)
-    (assets / "logo.jpg").write_bytes(logo_jpeg(logo))
-    gerados.append(assets / "logo.jpg")
+    shutil.rmtree(assets, ignore_errors=True)
+    shutil.copytree(ESTATICOS, assets, ignore=shutil.ignore_patterns("fontes", "*.ttf"))
+    (assets / "fontes.js").write_text(fontes_js(), encoding="utf-8")
+    (assets / "logo.jpg").write_bytes(logo_jpeg(logo))   # brasão usado no repertório de exemplo
+    gerados += sorted(p for p in assets.rglob("*") if p.is_file())
     return gerados

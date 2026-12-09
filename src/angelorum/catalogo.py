@@ -40,6 +40,7 @@ class MissaAgenda:
     local: str | None = None
     cidade: str | None = None
     arquivo_repertorio: str | None = None
+    nota: str | None = None
     repertorio: Repertorio | None = None
 
     @property
@@ -88,6 +89,7 @@ def carregar_agenda(caminho: str | Path) -> Agenda:
             local=m.get("local"),
             cidade=m.get("cidade"),
             arquivo_repertorio=m.get("repertorio"),
+            nota=m.get("nota"),
         )
         if item.arquivo_repertorio:
             rep = carregar(caminho.parent / item.arquivo_repertorio)
@@ -106,7 +108,7 @@ def carregar_agenda(caminho: str | Path) -> Agenda:
     datas = [m.data for m in missas]
     if len(datas) != len(set(datas)):
         raise DadosInvalidos("A agenda tem duas missas na mesma data; use horários num mesmo item ou datas distintas")
-    return Agenda(grupo=bruto.get("grupo", "Ministério Angelorum"), missas=missas)
+    return Agenda(grupo=bruto.get("grupo", "Cantai"), missas=missas)
 
 
 # ---- biblioteca ----------------------------------------------------------------
@@ -233,7 +235,7 @@ def agenda_para_site(agenda: Agenda) -> list[dict]:
     return [
         {
             "data": m.data.isoformat(), "titulo": m.titulo, "tempo": m.tempo_liturgico,
-            "horario": m.horario, "local": m.local, "cidade": m.cidade,
+            "horario": m.horario, "local": m.local, "cidade": m.cidade, "nota": m.nota,
             "pagina": f"repertorio/{m.slug}.html" if m.publicada else None,
             "musicas": len(m.repertorio.musicas) if m.publicada else 0,
             "talvez": m.repertorio.total_a_confirmar if m.publicada else 0,
