@@ -47,12 +47,12 @@ def test_divisoes_vocais(rep):
 
 
 def test_nomes_dos_cantores():
-    assert Voz("Soprano", "Laura, Brenda e Deniele").nomes() == ["Laura", "Brenda", "Deniele"]
-    assert Voz("Baixo", "Diego").nomes() == ["Diego"]
+    assert Voz("Soprano", "Ana, Beatriz e Clara").nomes() == ["Ana", "Beatriz", "Clara"]
+    assert Voz("Baixo", "Davi").nomes() == ["Davi"]
 
 
 def test_lista_de_cantores_sem_repeticao(rep):
-    assert rep.cantores() == ["Laura", "Brenda", "Deniele", "Danyele", "Márcio", "Diego"]
+    assert rep.cantores() == ["Ana", "Beatriz", "Clara", "Débora", "Marcos", "Davi"]
 
 
 def test_local_comum_dos_ensaios(rep):
@@ -102,3 +102,11 @@ def test_pagina_do_repertorio_renderiza(rep):
     dados = para_dict_site(rep)
     assert len(dados["rep"]) == 14
     assert "{{" not in html and "{%" not in html  # nada do Jinja sobrou
+
+
+def test_link_so_aceita_https():
+    from angelorum.dados import Link
+    Link("Ouvir", "https://youtu.be/abc")
+    for ruim in ["javascript:alert(1)", "http://exemplo.com", "data:text/html,oi", "//exemplo.com", "https://user:senha@x.com"]:
+        with pytest.raises(DadosInvalidos):
+            Link("Ouvir", ruim)

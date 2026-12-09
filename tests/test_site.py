@@ -136,8 +136,28 @@ def test_todas_as_paginas_sao_geradas(agenda, bib):
 
 def test_menu_marca_a_pagina_atual(agenda, bib):
     p = renderizar_paginas(agenda, bib)
-    assert 'href="biblioteca.html" aria-current="page"' in p["biblioteca.html"]
-    assert 'href="../missas.html" aria-current="page"' in p["repertorio/2026-12-13.html"]
+    assert 'href="biblioteca.html" aria-label="Biblioteca" aria-current="page"' in p["biblioteca.html"]
+    assert 'href="../missas.html" aria-label="Missas do mês" aria-current="page"' in p["repertorio/2026-12-13.html"]
+
+
+def test_menu_tem_nome_acessivel_em_qualquer_largura(agenda, bib):
+    # No celular o rótulo longo some e o curto é aria-hidden: o nome vem do aria-label.
+    p = renderizar_paginas(agenda, bib)["index.html"]
+    for rotulo in ["Início", "Missas do mês", "Biblioteca", "Montar repertório"]:
+        assert f'aria-label="{rotulo}"' in p
+
+
+def test_paginas_nao_usam_servicos_externos_de_fonte(agenda, bib):
+    for nome, html in renderizar_paginas(agenda, bib).items():
+        assert "fonts.googleapis" not in html and "fonts.gstatic" not in html, nome
+
+
+def test_exemplo_nao_tem_nomes_reais_dos_cantores():
+    # Os nomes do repertório de exemplo são fictícios (P1 da revisão de segurança).
+    texto = (RAIZ / "data" / "missa-2026-12-13.json").read_text(encoding="utf-8")
+    for nome in ["Laura", "Brenda", "Deniele", "Danyele", "Márcio", "Diego"]:
+        assert nome not in texto
+    assert not (RAIZ / "data" / "fonte").exists() or "data/fonte/" in (RAIZ / ".gitignore").read_text()
 
 
 def test_gerar_site_grava_arquivos(tmp_path, agenda, bib):
