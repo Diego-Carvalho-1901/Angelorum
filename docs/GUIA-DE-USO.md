@@ -20,7 +20,8 @@ Em **Biblioteca**:
 - escolha um canto e toque em **Adicionar cifra ou partitura**;
 - na aba **Cifra**, informe o tom e escreva ou cole a cifra com os **acordes na linha de cima** e a letra embaixo.
   A prévia ao lado mostra os acordes em laranja. Use `[Refrão]`, `[Intro] G D` ou `Intro: G D` para marcar as partes;
-- na aba **Partitura**, envie imagens (foto ou print) ou PDF, pelo botão ou arrastando os arquivos;
+- na aba **Partitura**, envie imagens (foto ou print) ou PDF, pelo botão ou arrastando os arquivos. Limites: 25 MB
+  por arquivo, 60 MB por música, 40 páginas por PDF. Se um arquivo não for aceito, o motivo aparece logo abaixo;
 - toque em **Salvar no acervo**.
 
 Para um canto que não está na biblioteca, use **Nova música**. Tudo o que você guardou aparece na aba **Meu acervo**.
@@ -45,6 +46,15 @@ Em **Montar repertório**:
 Atalhos úteis: em **Missas do mês**, o botão **Montar este repertório** abre o editor já com a data; em qualquer
 repertório, **Partir de um repertório… → Usar como base** copia todos os cantos.
 
+**Várias missas ao mesmo tempo.** Cada missa tem o seu rascunho. Se você começar outra data, o repertório que estava
+montando não se perde: ele aparece em **Rascunhos em andamento** (no cartão "A missa"), com **Abrir** e **Descartar**.
+Para duas missas no mesmo dia, use **Montar outro para este dia** em Missas do mês: as duas aparecem no cartão da
+data, cada uma com o seu horário.
+
+**Se aparecer um aviso vermelho no alto da página** dizendo que as alterações não estão sendo guardadas, o navegador
+recusou a gravação (sem espaço ou em modo privado). Não feche a página: toque em **Baixar cópia deste repertório**,
+libere espaço e tente salvar de novo.
+
 ### 4. Baixe o PDF
 
 No fim do Montar repertório:
@@ -53,13 +63,16 @@ No fim do Montar repertório:
 2. escolha o **símbolo da capa** ou **Logo do meu grupo**;
 3. toque em **Baixar PDF do repertório**.
 
-O PDF sai com capa, sumário e uma seção para cada canto, com a cifra e as partituras guardadas. Se o download não
-começar sozinho, use o link **toque aqui para baixar** que aparece embaixo do botão.
+O PDF sai com capa, sumário e uma seção para cada canto, com a cifra e as partituras guardadas. Se alguma partitura
+não puder entrar, o site mostra a lista (canto, arquivo e motivo) **antes** de baixar; confira no acervo ou toque em
+**Baixar o PDF assim mesmo**. Se o download não começar sozinho, use o link **toque aqui para baixar**.
 
 ### 5. Bom saber
 
-- Tudo fica **neste navegador**. Em outro celular ou computador, o acervo começa vazio.
-- Limpar os dados do navegador apaga o acervo e os repertórios salvos.
+- Tudo fica **neste navegador**. Em outro celular ou computador, o acervo começa vazio: use **Biblioteca → Meu acervo
+  → Baixar cópia de segurança** e, no outro aparelho, **Restaurar uma cópia**.
+- Limpar os dados do navegador apaga o acervo e os repertórios salvos. Faça cópias de segurança de vez em quando.
+- Links de músicas só são aceitos se começarem com `https://`.
 - Para compartilhar com o grupo, mande o PDF e a mensagem.
 
 ---
@@ -77,6 +90,12 @@ Inclua uma entrada por missa:
 ```
 
 Sem o campo `repertorio`, o site mostra "Repertório ainda não publicado", com o botão para o grupo montar o seu.
+
+### Privacidade dos repertórios publicados
+
+Tudo em `data/` e `dist/` é público. Antes de publicar um repertório, tire nomes de pessoas que não autorizaram (ou
+use nomes fictícios) e não coloque telefones, endereços de casas ou mensagens do grupo. As mensagens originais do
+WhatsApp ficam em `data/fonte/`, que o Git ignora.
 
 ### Publicar um repertório para todos
 
@@ -110,6 +129,8 @@ O script centraliza e ajusta cada desenho automaticamente.
 - [ ] `dist/index.html` abre no navegador, e a próxima missa e o mês estão certos.
 - [ ] No Montar repertório, gerar um PDF com um canto que tenha cifra e outro com partitura.
 - [ ] Abrir o site no celular e conferir a barra de atalhos embaixo.
+- [ ] Salvar duas missas na mesma data e alternar entre rascunhos de datas diferentes.
+- [ ] Percorrer o editor de cifra só com o teclado (Tab e Shift+Tab).
 
 ### PDF Python do repertório publicado (versão 1.x)
 

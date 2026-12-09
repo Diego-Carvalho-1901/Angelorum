@@ -2,6 +2,45 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [2.1.0] — 2026-12-09
+
+Correções a partir de uma revisão técnica de segurança e qualidade (09/12/2026).
+
+### Segurança e privacidade
+- **Exemplo com nomes fictícios** na divisão vocal; mensagens originais do WhatsApp (`data/fonte/`) retiradas do Git
+  e listadas no `.gitignore`.
+- **Links só `https://`**: `Cantai.urlSegura` decide o que abre (site, WhatsApp, PDF); links recusados aparecem como
+  texto. O Python também recusa links que não sejam `https://` nos JSON.
+- **Partituras conferidas** antes de entrar no acervo: tipo real pelos bytes, imagem que abre (até 40 megapixels),
+  PDF que abre (até 40 páginas); limites de 25 MB por arquivo, 60 MB por música e 150 MB / 300 páginas por PDF final.
+- **Fontes da interface servidas pelo próprio site** (WOFF2 em `assets/fontes-web/`), sem Google Fonts.
+- Documentação sobre **isolamento por origem** na hospedagem.
+
+### Salvamento e integridade
+- **Salvar avisa a falha**: `gravarOuFalhar` confere a escrita; se o navegador recusar, aparece um aviso fixo, o
+  repertório continua aberto e há botão para baixar uma cópia. Indicador "salvo / alterações não salvas".
+- **Um rascunho por missa** (`cantai-rascunhos`): abrir outra data não apaga o rascunho anterior; lista
+  **Rascunhos em andamento** com Abrir e Descartar. O rascunho único da 2.0 é migrado sozinho.
+- **Datas validadas** ao abrir links, salvar e ler registros antigos.
+- **Acervo em transação única**: música e partituras gravadas juntas, confirmadas no `oncomplete`; arquivos só são
+  gravados ao salvar (cancelar não deixa órfãos); remover música apaga as partituras na mesma transação.
+- **Aviso fixo quando o acervo está só na memória** (sem IndexedDB) e mensagens de salvamento diferenciadas.
+- **Cópia de segurança** (Biblioteca → Meu acervo) e **restauração**, com conferência de cada campo; cópia de um
+  repertório no Montar repertório.
+
+### Funcionalidade e acessibilidade
+- **Duas missas no mesmo dia**: o cartão da data lista todas, por horário; "Montar outro para este dia".
+- **PDF avisa partituras omitidas** antes do download, com canto, arquivo e motivo; resumo de páginas e partituras.
+  Imagens reduzidas a 2400 px antes de entrar no PDF.
+- **Menu do celular** com nome acessível; **Tab não fica preso** no editor de cifra.
+- URLs temporárias de miniaturas liberadas ao fechar as janelas.
+- "Usar como base" no repertório publicado abre um rascunho novo, sem apagar o atual.
+
+### Projeto
+- Repositório renomeado para **Cantai** no GitHub; README e guias com o endereço novo.
+- Fluxo `.github/workflows/pages.yml` (testes + publicação de `dist/`).
+- 10 testes de lógica em Node (`tests/js/`), rodados também pelo pytest; 5 testes Python novos (44 no total).
+
 ## [2.0.0] — 2026-12-09
 
 O site do ministério virou o **Cantai**: uma ferramenta para qualquer grupo de música litúrgica.

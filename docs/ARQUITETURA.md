@@ -49,7 +49,7 @@ usuário pede o PDF.
 
 | Arquivo | Página |
 |---|---|
-| `base.html.j2` | Molde comum: `<head>`, fontes do Google, letreiro, nome do grupo, menu (com ícones para a barra do celular), rodapé, `cantai.js`. O `<body>` leva `data-raiz` (`""` ou `"../"`) para os scripts acharem `assets/`. |
+| `base.html.j2` | Molde comum: `<head>` (fontes locais, sem serviços externos), letreiro, nome do grupo, menu (com ícones para a barra do celular), rodapé, `cantai.js`. O `<body>` leva `data-raiz` (`""` ou `"../"`) para os scripts acharem `assets/`. |
 | `_marca.html.j2` | Macro `marca(raiz, classe, com_c)` com o letreiro: o C iluminado (imagem) e "antai" em SVG (contorno da Pirata One sobre a pauta). |
 | `inicio.html.j2` | Abertura animada, seu grupo, próxima missa, atalhos, "como funciona". |
 | `missas.html.j2` | Calendário e cartões; junta a agenda do site com os repertórios salvos no navegador. |
@@ -64,14 +64,30 @@ usuário pede o PDF.
 | Área | Funções |
 |---|---|
 | Utilidades | `esc`, `ico`, datas locais (`data`, `hoje`, `diasAte`, `ddmm`, `contagem`), `chave` (título sem acento), `uid`, `toast`, `copiar`, `links`, `linkBusca`, `carregarScript`, `raiz` |
-| Preferências | `ler`/`gravar` no `localStorage` (prefixo `cantai-`, sempre com `try/catch`) |
-| Perfil | `perfil`, `salvarPerfil`, `mostrarGrupo` (preenche `[data-grupo]`) |
-| Rascunho | `rascunhoNovo`, `rascunho`, `salvarRascunho`, `slotVazio`, `adicionarAoRascunho`, `chaveMaterial` |
-| Repertórios salvos | `meusRepertorios`, `salvarRepertorio`, `apagarRepertorio` |
-| Acervo (IndexedDB) | `acervo.listar/obter/salvar/remover`, `acervo.arquivo/guardarArquivo/guardarArquivoComo/apagarArquivo`, `acervo.temMaterial` |
+| Preferências | `ler`, `gravar` (devolve `true`/`false`) e `gravarOuFalhar` (lança `ErroArmazenamento` e confere a escrita), prefixo `cantai-` |
+| Validação | `dataValida` (AAAA-MM-DD existente), `urlSegura` / `limparLinks` (só `https://`), `normalizarRepertorio` (estrutura de tudo o que vem do navegador ou de arquivo) |
+| Perfil | `perfil`, `salvarPerfil`, `mostrarGrupo` (preenche `[data-grupo]`), `guardarLogo`, `urlLogo` |
+| Rascunhos | um por missa: `rascunhoNovo`, `rascunho` (o atual), `rascunhos` (todos), `salvarRascunho` (devolve `false` e preenche `erroRascunho` se falhar), `novoRascunho`, `descartarRascunho`, `rascunhoTemConteudo`, `rascunhoPendente`, `adicionarAoRascunho`, `slotVazio`, `chaveMaterial` |
+| Repertórios salvos | `meusRepertorios`, `salvarRepertorio` (lança erro; só marca `salvo` depois de gravar), `apagarRepertorio` |
+| Acervo (IndexedDB) | `acervo.listar/obter/salvar(rec, {novos, remover})/remover`, `acervo.arquivo/guardarArquivoComo/apagarArquivo`, `acervo.temMaterial`, `acervo.persistente` |
+| Partituras | `LIMITES`, `tipoReal` (pelos bytes), `medirImagem`, `conferirAnexo` |
+| Cópia de segurança | `copiaDeSeguranca`, `baixarCopia`, `restaurarCopia`, `baixarArquivo` |
+| Avisos | `toast` (some sozinho) e `avisoFixo` (fica na tela: falha ao guardar, acervo só na memória) |
 | Cifra | `tipoLinha` (acordes, seção, letra, vazia) e `cifraHTML` (realce) |
 | Janelas | `janela` (`<dialog>` com animação), `editarMaterial`, `verMaterial` |
 | Animação | revelar ao rolar (`.rev` + `IntersectionObserver`) |
+
+**Transações do acervo.** `tx(lojas, modo, fn)` abre uma transação sobre `musicas` e/ou `arquivos` e só resolve no
+`oncomplete` (antes disso os dados ainda podem não estar gravados). O editor guarda as partituras novas **na memória**
+até o usuário tocar em Salvar; então `acervo.salvar` grava as partituras novas, apaga as removidas e grava a música
+na mesma transação. Se o IndexedDB não abrir em 6 s ou der erro, o acervo passa a usar `Map`s em memória com a mesma
+interface, `acervo.persistente` vira `false` e aparece o aviso fixo.
+
+**Rascunhos por missa.** `cantai-rascunhos` guarda `{ id: rascunho }` e `cantai-rascunho-atual` o id aberto. Um
+rascunho é **pendente** quando tem conteúdo e é diferente do repertório salvo com o mesmo id (comparação depois de
+`normalizarRepertorio`). Ao gravar, saem os rascunhos não pendentes e os que passam de 30. No Montar repertório,
+`#nova-AAAA-MM-DD` continua o rascunho não salvo daquela data, se houver, ou cria um novo; o que estava aberto fica
+em "Rascunhos em andamento". `#rep-<id>` abre o repertório salvo, ou o rascunho dele se houver alterações não salvas.
 
 **Chave do material.** Um canto da biblioteca é identificado por `b:<título normalizado>`, por exemplo
 `b:salve regina`; uma música criada pelo grupo, por `u:<id>`. A mesma chave liga o canto da biblioteca, o espaço
@@ -94,8 +110,12 @@ acorde: nota de A a G, `#`/`b`, qualidades (`m`, `maj`, `dim`, `sus`, `add`, `º
    linha mais longa caber (de 7 a 11 pt) e quebra só nas linhas de letra; paginação automática ("continuação");
    imagens ajustadas; PDFs via `embedPdf` + `drawPage`.
 5. **Sumário** inserido como página 2 (`insertPage`), com os números de página já conhecidos.
-6. Rodapé, metadados, `save()` → `Blob` → download por `<a download>`. Se o download for bloqueado, aparece um link
-   de reserva.
+6. Rodapé, metadados e `save()`. Devolve `{ bytes, omitidos, incluidos, paginas }`. O Montar repertório só baixa
+   direto se `omitidos` estiver vazio; senão mostra a lista e o botão "Baixar o PDF assim mesmo".
+
+Antes de gerar, `conferirPdfRepertorio` soma tamanho e páginas das partituras e recusa acima de 150 MB / 300 páginas.
+Imagens passam por `embutirImagem`: decodificadas uma vez (`createImageBitmap`), reduzidas a no máximo 2400 px no
+lado maior num canvas que é liberado em seguida; PNG/JPEG pequenos entram direto.
 
 `escalar(d, k)` multiplica as coordenadas dos caminhos SVG antes do `drawSvgPath`, porque o pdf-lib não escala o
 raio dos arcos `A`.
@@ -124,7 +144,8 @@ Assim nenhum símbolo fica deslocado no medalhão, e mudar um desenho não exige
 | Chave / banco | Conteúdo |
 |---|---|
 | `localStorage["cantai-perfil"]` | `{ grupo, cidade }` |
-| `localStorage["cantai-rascunho"]` | repertório em edição (`id`, `missa`, `itens`, `pdf`) |
+| `localStorage["cantai-rascunhos"]` | rascunhos, um por missa: `{ id: { id, missa, itens, pdf, editado } }` (a chave `cantai-rascunho` da 2.0 é migrada) |
+| `localStorage["cantai-rascunho-atual"]` | id do rascunho aberto no Montar repertório |
 | `localStorage["cantai-repertorios"]` | lista de repertórios salvos |
 | `localStorage["cantai-bib"]` | modo e filtro da biblioteca |
 | `localStorage["cantai-who"]`, `["cantai-conf"]` | "Quem é você?" e filtro da página de repertório |
@@ -139,7 +160,8 @@ Se o IndexedDB falhar, `cantai.js` usa um armazenamento em memória com a mesma 
 |---|---|---|
 | Dados do grupo no navegador (IndexedDB) | Servidor com contas | Mantém o site gratuito, estático e sem dados pessoais em servidor; a sincronização fica como próximo passo. |
 | PDF gerado no navegador (pdf-lib) | Gerar no servidor ou usar `window.print` | Não há servidor; `print` depende do navegador e não monta capa e sumário com fidelidade. O pdf-lib também permite anexar partituras em PDF. |
-| Bibliotecas e fontes dentro do repositório | CDN | Funciona sem internet e sem depender de terceiros na hora do ensaio. |
+| Bibliotecas e fontes dentro do repositório (também as da interface, em WOFF2) | CDN / Google Fonts | Funciona sem internet, sem depender de terceiros e sem o navegador contatar outros serviços. |
+| Testes da lógica do navegador em Node (`vm` + armazenamento simulado) | Só testes manuais | Os cenários de perda de dados (cota cheia, troca de missa) ficam cobertos sem precisar de navegador. |
 | `fontes.js` em base64 | `fetch()` dos TTF | `fetch` de arquivo local é bloqueado em `file://`. |
 | Símbolos em traço gerados por script | SVG desenhado à mão | Centralização automática e consistência de espessura entre todos os símbolos. |
 | Letreiro "antai" como contorno SVG | Texto com webfont | O letreiro sai igual mesmo antes de a fonte carregar e pode ser colorido por CSS (`currentColor`). |
@@ -153,7 +175,8 @@ Se o IndexedDB falhar, `cantai.js` usa um armazenamento em memória com a mesma 
 | Jinja2, Pillow | Python | templates; JPEG da logo do exemplo |
 | playwright, pypdf, reportlab, qrcode | Python | PDF Python (`python -m angelorum pdf`) |
 | svgelements | Python (ferramenta) | caixas e transformações dos símbolos |
-| fontTools | Python (uso único) | instanciar e reduzir as fontes do PDF |
+| fontTools, brotli | Python (ferramenta) | instanciar e reduzir as fontes do PDF; gerar os WOFF2 (`ferramentas/fontes_web.py`) |
+| Node.js 18+ | testes (opcional) | `tests/js/` |
 | pdf-lib 1.17.1, @pdf-lib/fontkit 1.1.1 | navegador (`assets/vendor/`) | PDF do repertório |
 | pytest | Python (dev) | testes |
 

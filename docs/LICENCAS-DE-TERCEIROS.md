@@ -10,8 +10,8 @@ O Cantai inclui no repositório (e no site gerado em `dist/`) os seguintes mater
 | **pdf-lib** 1.17.1 (Andrew Dillon) | `static/vendor/pdf-lib.min.js` | MIT — `static/vendor/LICENSE-pdf-lib.md` |
 | **@pdf-lib/fontkit** 1.1.1 (Devon Govett e colaboradores) | `static/vendor/fontkit.umd.min.js` | MIT |
 
-As fontes também são carregadas do Google Fonts nas páginas. As cópias locais servem para embutir no PDF gerado
-pelo navegador (`assets/fontes.js`). As versões modificadas (instanciadas e reduzidas) mantêm os nomes originais
+As mesmas fontes são usadas nas páginas, convertidas para WOFF2 em `static/fontes-web/` (com uma cópia do `OFL.txt`),
+e embutidas no PDF gerado pelo navegador (`assets/fontes.js`). O site não carrega fontes de serviços externos. As versões modificadas (instanciadas e reduzidas) mantêm os nomes originais
 das famílias, como a OFL permite para fontes embutidas em documentos.
 
 Os cantos citados na biblioteca e no repertório de exemplo pertencem a seus autores. O site guarda apenas títulos,

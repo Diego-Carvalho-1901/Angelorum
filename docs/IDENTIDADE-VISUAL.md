@@ -58,6 +58,9 @@ repertório dos grupos.
 | **EB Garamond** | texto, botões, campos e informações do PDF |
 | **JetBrains Mono** | cifras (editor, prévia e PDF) |
 
+As três fontes são servidas pelo próprio site (`assets/fontes-web/*.woff2`, geradas por `ferramentas/fontes_web.py`),
+com `font-display: swap`. O EB Garamond tem duas espessuras: regular (400–500) e seminegrito (600–800).
+
 ## 5. Componentes
 
 - **Barra de navegação:** pergaminho translúcido com uma **pauta vermelha** de 4 linhas finas na borda de baixo. A

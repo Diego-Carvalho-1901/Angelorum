@@ -87,11 +87,11 @@ Se todos os ensaios tiverem o mesmo `local`, ele é mostrado uma vez só no tít
 | Campo | Tipo | Obrigatório | Exemplo |
 |---|---|---|---|
 | `voz` | texto | **sim** | `"Soprano"`, `"Contralto"`, `"Tenor"`, `"Baixo"` |
-| `cantores` | texto | **sim** | `"Laura, Brenda e Deniele"` |
+| `cantores` | texto | **sim** | `"Ana, Beatriz e Clara"` |
 
 Os nomes em `cantores` são separados por **vírgula** e/ou pela palavra **" e "**. É assim que o site monta o seletor
 "Quem é você?". Escreva cada pessoa sempre do mesmo jeito em todas as músicas (por exemplo, não alterne "Dany" e
-"Danyele"), senão ela aparece duas vezes no seletor.
+"Débora"), senão ela aparece duas vezes no seletor.
 
 ## Mensagens de erro
 
@@ -185,7 +185,8 @@ Tudo o que o grupo cria no site fica no navegador de quem usa e não vai para o 
 | Chave | Formato |
 |---|---|
 | `cantai-perfil` | `{ "grupo": "Ministério Angelorum", "cidade": "Formosa - GO" }` |
-| `cantai-rascunho` | repertório em edição (formato abaixo) |
+| `cantai-rascunhos` | rascunhos, um por missa: `{ "<id>": repertório }` (formato abaixo, com `editado`) |
+| `cantai-rascunho-atual` | id do rascunho aberto |
 | `cantai-repertorios` | lista de repertórios salvos, no mesmo formato, com `id` e `salvo` (data ISO) |
 | `cantai-bib` | `{ "modo": "momentos" \| "tempos" \| "acervo", "filtro": "Todos" }` |
 | `cantai-who`, `cantai-conf` | escolhas da página de repertório publicado |
@@ -205,6 +206,8 @@ Repertório (rascunho ou salvo):
 }
 ```
 
+Datas sempre em `AAAA-MM-DD` válidas no calendário (outras são descartadas na leitura). Links: só `https://`.
+
 `pdf.simbolo` é o id de um símbolo de `simbolos.js` (`cantai`, `coracao`, `maria`, `cruz`, `calice`, `coroa`,
 `chirho`, `estrela`, `lira`, `gregoriano`) ou `grupo`, para usar a logo enviada pelo grupo.
 
@@ -216,6 +219,19 @@ Repertório (rascunho ou salvo):
 | `arquivos` | `id` | `{ "id": "f:<id>" \| "logo-grupo", "blob": Blob }` |
 
 `b:` marca a cifra ou partitura de um canto da biblioteca; `u:` marca uma música criada pelo grupo.
+
+### Cópia de segurança (`cantai-copia-AAAA-MM-DD.json`)
+
+```json
+{ "formato": "cantai-copia", "versao": 1, "criada": "ISO",
+  "perfil": { "grupo", "cidade" }, "repertorios": [ ... ], "rascunhos": [ ... ],
+  "musicas": [ registros da tabela musicas ],
+  "arquivos": [ { "id": "f:<id>" | "logo-grupo", "tipo": "image/png", "dados": "<base64>" } ] }
+```
+
+A cópia de um repertório (Montar repertório → Cópia deste repertório) usa o mesmo formato, só com `rascunhos`. Ao
+restaurar, cada campo é conferido: ids, tipos (`image/png|jpeg|gif|webp` ou `application/pdf`, conferidos pelos
+bytes), tamanho, links `https://`, datas e estrutura dos repertórios.
 
 ### Cifra
 
