@@ -1,47 +1,60 @@
 {% extends "site/base.html.j2" %}
-{% block titulo %}Biblioteca de músicas · {{ grupo }}{% endblock %}
+{% block titulo %}Biblioteca de cantos · {{ site }}{% endblock %}
 {% block estilo %}
 <style>
-.seg{display:flex;width:100%;max-width:520px;padding:4px;border-radius:14px;background:var(--soft);gap:4px;margin-bottom:14px}
-.seg button{flex:1;line-height:1.15;min-height:44px;padding:6px 12px;border-radius:10px;border:0;background:transparent;color:var(--ink);font:16px "EB Garamond",serif;cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--navy);color:#d9b65c;font-weight:600}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x proximity}
-.chip{flex:none;scroll-snap-align:start;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:16px "EB Garamond",serif;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:8px}
-.chip small{color:var(--muted);font-size:14px}
-.chip[aria-pressed=true]{background:#a8822a;border-color:#a8822a;color:#fff}
+.barra{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.seg{position:relative;display:flex;padding:4px;border-radius:14px;background:var(--papel2);gap:4px;max-width:100%;overflow-x:auto}
+.seg button{position:relative;z-index:1;flex:none;min-height:44px;padding:6px 16px;border-radius:10px;border:0;background:transparent;color:var(--tinta);font:600 16px "EB Garamond",serif;cursor:pointer;transition:color .25s}
+.seg button[aria-pressed=true]{color:#fff}
+.seg .pilula{position:absolute;z-index:0;top:4px;bottom:4px;border-radius:10px;background:var(--lazuli);transition:left .35s var(--mola),width .35s var(--mola);box-shadow:inset 0 0 0 1.5px #e9c76688}
+.seg button small{font-weight:400;opacity:.8}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity}
+.chip{flex:none;scroll-snap-align:start;min-height:40px;padding:0 14px;border-radius:99px;border:1.5px solid var(--linha);background:var(--cartao);color:var(--tinta);font:16px "EB Garamond",serif;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:8px;transition:transform .2s var(--mola),background .2s,border-color .2s}
+.chip:hover{transform:translateY(-2px);border-color:var(--ouro)}
+.chip small{color:var(--suave);font-size:14px}
+.chip[aria-pressed=true]{background:var(--rubrica);border-color:var(--rubrica);color:#fff}
 .chip[aria-pressed=true] small{color:#fff}
 .chip i{width:9px;height:9px;border-radius:50%;display:inline-block}
 .procura{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:6px 0 22px}
 .procura input{max-width:440px}
-.procura span{color:var(--muted);font-size:16px;white-space:nowrap}
+.procura span{color:var(--suave);font-size:16px;white-space:nowrap}
 .grupo{margin-bottom:34px}
 .grupo>header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px}
-.grupo>header h2{font-size:clamp(22px,2.6vw,28px);color:var(--head)}
-.grupo>header p{margin:0;color:var(--muted);font-style:italic}
-.it .no svg{width:18px;height:18px;fill:#d9b65c}
-.it .no.cor{border:0}
+.grupo>header h2{font-size:clamp(28px,3vw,36px)}
+.grupo>header h2:first-letter{color:var(--rubrica)}
+.grupo>header p{margin:0;color:var(--suave);font-style:italic}
+.it .no svg{width:20px;height:20px;fill:#f2d27a}
+.it .no.cor{box-shadow:none}
 .it .no.cor svg{fill:#fff}
-.add{margin-top:10px}
-.aviso{font-size:15px;color:var(--muted);margin:0 0 20px;padding:10px 14px;border-left:3px solid var(--gold);background:var(--soft);border-radius:0 10px 10px 0}
+.it.propria .no{background:var(--verde)}
+.acoes-m{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.aviso{font-size:15px;color:var(--suave);margin:0 0 20px;padding:10px 14px;border-left:3px solid var(--ouro);background:var(--papel2);border-radius:0 12px 12px 0}
+#res .it{animation:sobe .45s var(--mola) both}
 </style>
 {% endblock %}
 {% block conteudo %}
 <section class="ph band">
+  <svg class="pauta-ph" viewBox="0 0 380 56" aria-hidden="true"><g stroke="#e8705a" stroke-width="1.4"><line x1="0" x2="380" y1="8" y2="8"/><line x1="0" x2="380" y1="22" y2="22"/><line x1="0" x2="380" y1="36" y2="36"/><line x1="0" x2="380" y1="50" y2="50"/></g><g fill="#f2d27a"><rect x="40" y="29" width="12" height="12"/><rect x="70" y="15" width="12" height="12"/><rect x="100" y="22" width="12" height="12"/><path d="M140 36l7-7 7 7-7 7z"/><rect x="180" y="8" width="12" height="12"/><rect x="210" y="22" width="12" height="12"/></g></svg>
   <div class="wrap">
-    <div class="kick">Livro de cantos</div>
-    <h1>Biblioteca de músicas</h1>
-    <p>Cantos para cada momento da missa e para os tempos e datas especiais do ano litúrgico. Toque em ▶ para ouvir a gravação de referência.</p>
+    <div class="kick entra">Livro de cantos</div>
+    <h1 class="entra">Biblioteca de cantos</h1>
+    <p class="entra">Cantos para cada momento da missa e para os tempos e datas especiais. Guarde a cifra e a partitura de cada canto no seu acervo e não precise mais procurar na internet.</p>
   </div>
 </section>
 <section class="band">
   <div class="wrap">
-    <div class="seg" role="group" aria-label="Organizar por">
-      <button type="button" data-modo="momentos" aria-pressed="true">Momentos da missa</button>
-      <button type="button" data-modo="tempos" aria-pressed="false">Tempos e datas especiais</button>
+    <div class="barra">
+      <div class="seg" role="group" aria-label="Organizar por" id="seg">
+        <span class="pilula" aria-hidden="true"></span>
+        <button type="button" data-modo="momentos" aria-pressed="true">Momentos da missa</button>
+        <button type="button" data-modo="tempos" aria-pressed="false">Tempos e datas especiais</button>
+        <button type="button" data-modo="acervo" aria-pressed="false">Meu acervo <small id="nacervo"></small></button>
+      </div>
+      <button type="button" class="btn pri" id="nova"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 2h2v5h5v2H9v5H7V9H2V7h5z"/></svg>Nova música</button>
     </div>
     <div class="chips" id="chips" role="group" aria-label="Filtrar"></div>
-    <div class="procura"><label for="q" class="sr">Buscar música</label><input id="q" type="search" placeholder="Buscar por título ou autor…" autocomplete="off"><span id="tot"></span></div>
-    <p class="aviso">▶ <b>Ouvir</b> abre a gravação escolhida pelo grupo. As músicas ainda sem gravação escolhida têm o botão <b>Buscar no YouTube</b>, com borda tracejada.</p>
+    <div class="procura"><label for="q" class="sr">Buscar canto</label><input id="q" type="search" placeholder="Buscar por título ou autor…" autocomplete="off"><span id="tot"></span></div>
+    <p class="aviso"><b>▶ Ouvir</b> abre uma gravação de referência; <b>Buscar no YouTube</b> (borda tracejada) aparece quando ainda não há gravação escolhida. <b>Cifra e partitura</b> ficam no seu acervo, guardadas neste navegador.</p>
     <div id="res"></div>
   </div>
 </section>
@@ -49,81 +62,122 @@
 {% block script %}
 <script>
 {
-const A = Angelorum, esc = A.esc;
+const A = Cantai, esc = A.esc;
 const B = {{ biblioteca_json | safe }};
+A.config = { momentos: B.momentos, tempos: B.tempos.map(t => t.nome) };
 const COR = { roxo: 'var(--l-roxo)', branco: 'var(--l-branco)', vermelho: 'var(--l-vermelho)', azul: 'var(--l-azul)', verde: 'var(--l-verde)' };
-const corDe = nome => COR[(B.tempos.find(t => t.nome === nome) || {}).cor] || 'var(--gold)';
-const NOTA = '<svg viewBox="0 0 16 16"><path d="M6 2l8-1.5v9.2a2.3 2 0 11-1.4-1.8V4.1L7.4 5.1v6.6A2.3 2 0 116 9.9z"/></svg>';
+const corDe = nome => COR[(B.tempos.find(t => t.nome === nome) || {}).cor] || 'var(--ouro)';
+const NOTA = '<svg viewBox="0 0 16 16"><path d="M2 3h12v1H2zm0 3h12v1H2zm0 3h12v1H2zm0 3h12v1H2zM4 7.5h3.5V11H4zm4.5-3H12V8H8.5z"/></svg>';
 const semAcento = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 let estado = Object.assign({ modo: 'momentos', filtro: 'Todos', q: '' }, A.ler('bib', {}));
 estado.q = '';
 const h = location.hash.slice(1);
-if (h === 'momentos' || h === 'tempos') { estado.modo = h; estado.filtro = 'Todos'; }
+if (['momentos', 'tempos', 'acervo'].includes(h)) { estado.modo = h; estado.filtro = 'Todos'; }
+
+let MUS = B.musicas.map(m => Object.assign({}, m, { chaveMat: 'b:' + A.chave(m.titulo) }));
+let MAT = new Map();   // chave → registro do acervo
+
+async function carregarAcervo() {
+  const recs = await A.acervo.listar();
+  MAT = new Map(recs.map(r => [r.id, r]));
+  const proprias = recs.filter(r => r.propria).map(r => ({ id: r.id, titulo: r.titulo, autor: r.autor || '', momentos: r.momentos || [], tempos: r.tempos || [],
+    links: r.links && r.links.length ? r.links : [A.linkBusca(r.titulo, r.autor)], busca: !(r.links && r.links.length), nota: '', cantada: [], propria: true, chaveMat: r.id }));
+  MUS = B.musicas.map(m => Object.assign({}, m, { chaveMat: 'b:' + A.chave(m.titulo) })).concat(proprias);
+  document.getElementById('nacervo').textContent = '(' + MUS.filter(m => m.propria || A.acervo.temMaterial(MAT.get(m.chaveMat))).length + ')';
+}
 
 function grupos() {
+  if (estado.modo === 'acervo') {
+    const meus = MUS.filter(m => m.propria || A.acervo.temMaterial(MAT.get(m.chaveMat))).sort((a, b) => a.titulo.localeCompare(b.titulo, 'pt'));
+    return [{ nome: 'Meu acervo', sub: 'Músicas que você criou e cantos com cifra ou partitura guardada', musicas: meus, acervo: true }];
+  }
   return estado.modo === 'momentos'
-    ? B.momentos.map((m, i) => ({ nome: m, sub: '', num: A.ROMANOS[i], musicas: B.musicas.filter(x => x.momentos.includes(m)) }))
-    : B.tempos.map(t => ({ nome: t.nome, sub: t.descricao, cor: corDe(t.nome), musicas: B.musicas.filter(x => x.tempos.includes(t.nome)) }));
+    ? B.momentos.map(m => ({ nome: m, sub: '', musicas: MUS.filter(x => x.momentos.includes(m)) }))
+    : B.tempos.map(t => ({ nome: t.nome, sub: t.descricao, cor: corDe(t.nome), musicas: MUS.filter(x => x.tempos.includes(t.nome)) }));
+}
+
+function pilula() {
+  const b = document.querySelector('#seg button[aria-pressed=true]'), p = document.querySelector('#seg .pilula');
+  if (b) { p.style.left = b.offsetLeft + 'px'; p.style.width = b.offsetWidth + 'px'; }
 }
 
 function chips() {
-  const gs = grupos(), total = estado.modo === 'momentos' ? B.musicas.length : B.musicas.filter(x => x.tempos.length).length;
+  const el = document.getElementById('chips');
+  if (estado.modo === 'acervo') { el.innerHTML = ''; return; }
+  const gs = grupos(), total = new Set(gs.flatMap(g => g.musicas.map(m => m.chaveMat))).size;
   const um = (nome, n, cor) => `<button type="button" class="chip" data-f="${esc(nome)}" aria-pressed="${estado.filtro === nome}">${cor ? `<i style="background:${cor}"></i>` : ''}${esc(nome)} <small>${n}</small></button>`;
-  document.getElementById('chips').innerHTML = um('Todos', total) + gs.map(g => um(g.nome, g.musicas.length, g.cor)).join('');
+  el.innerHTML = um('Todos', total) + gs.map(g => um(g.nome, g.musicas.length, g.cor)).join('');
 }
 
-function card(m, g) {
-  const momentoAlvo = estado.modo === 'momentos' ? g.nome : m.momentos[0];
+function card(m, g, i) {
+  const momentoAlvo = estado.modo === 'momentos' ? g.nome : m.momentos[0] || 'Entrada';
+  const rec = MAT.get(m.chaveMat), tem = A.acervo.temMaterial(rec);
   const tags = m.tempos.map(t => `<span class="tag"><i style="background:${corDe(t)}"></i>${esc(t)}</span>`).join('')
-    + (m.cantada.length ? `<span class="tag cantada">Cantada pelo grupo em ${esc(m.cantada.join(', '))}</span>` : '');
-  return `<li class="it">
+    + (m.cantada && m.cantada.length ? `<span class="tag cantada">Cantada no repertório de exemplo (${esc(m.cantada.join(', '))})</span>` : '')
+    + (m.propria ? '<span class="tag" style="border-color:var(--verde);color:var(--verde)">Criada por você</span>' : '')
+    + (tem ? `<span class="tag tem">${rec.cifra ? 'Cifra' : ''}${rec.cifra && rec.anexos && rec.anexos.length ? ' + ' : ''}${rec.anexos && rec.anexos.length ? rec.anexos.length + ' partitura' + (rec.anexos.length > 1 ? 's' : '') : ''}${rec.tom ? ' · Tom ' + esc(rec.tom) : ''}</span>` : '');
+  return `<li class="it${m.propria ? ' propria' : ''}" style="animation-delay:${Math.min(i, 12) * 30}ms">
     <div class="no${g.cor ? ' cor' : ''}"${g.cor ? ` style="background:${g.cor}"` : ''} aria-hidden="true">${NOTA}</div>
-    <div><div class="mo">${esc(m.momentos.join(' · '))}</div>
+    <div><div class="mo">${esc(m.momentos.join(' · ') || 'Sem momento definido')}</div>
       <h3>${esc(m.titulo)}</h3><div class="au">${esc(m.autor)}</div>
-      ${A.links(m.links, m.busca)}
       ${tags ? `<div class="tags">${tags}</div>` : ''}
       ${m.nota ? `<div class="nt">${esc(m.nota)}</div>` : ''}
-      <button type="button" class="btn sm ghost add" data-id="${m.id}" data-mom="${esc(momentoAlvo)}">${A.ico.mais}Adicionar ao meu repertório</button>
+      <div class="links">${A.links(m.links, m.busca)}
+        <button type="button" class="mat" data-k="${esc(m.chaveMat)}" data-a="${tem ? 'ver' : 'editar'}">${A.ico.partitura}${tem ? 'Ver cifra e partitura' : 'Adicionar cifra ou partitura'}</button>
+        <button type="button" data-k="${esc(m.chaveMat)}" data-a="add" data-mom="${esc(momentoAlvo)}">${A.ico.mais}Adicionar ao repertório</button>
+      </div>
     </div></li>`;
 }
 
 function render() {
-  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.modo === estado.modo));
-  chips();
+  document.querySelectorAll('#seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.modo === estado.modo));
+  pilula(); chips();
   const q = semAcento(estado.q.trim());
   const casa = m => !q || semAcento(m.titulo + ' ' + m.autor).includes(q);
   const vistos = new Set();
-  const html = grupos().filter(g => estado.filtro === 'Todos' || g.nome === estado.filtro).map(g => {
-    const ms = g.musicas.filter(casa); ms.forEach(m => vistos.add(m.id));
-    if (!ms.length && (q || estado.filtro === 'Todos')) return '';
+  let i = 0;
+  const html = grupos().filter(g => estado.modo === 'acervo' || estado.filtro === 'Todos' || g.nome === estado.filtro).map(g => {
+    const ms = g.musicas.filter(casa); ms.forEach(m => vistos.add(m.chaveMat));
+    if (!ms.length && !g.acervo && (q || estado.filtro === 'Todos')) return '';
+    const vazio = g.acervo ? 'Seu acervo ainda está vazio. Toque em <b>Nova música</b> ou em <b>Adicionar cifra ou partitura</b> em qualquer canto da biblioteca.'
+      : g.nome === 'Salmo' ? 'O salmo muda a cada missa: ele vem da liturgia do dia. Crie aqui os salmos que o seu grupo canta com <b>Nova música</b>.' : 'Ainda não há cantos aqui.';
     return `<section class="grupo"><header><h2>${esc(g.nome)}</h2>${g.sub ? `<p>${esc(g.sub)}</p>` : ''}</header>
-      ${ms.length ? `<ol class="ord">${ms.map(m => card(m, g)).join('')}</ol>`
-        : `<div class="empty">${g.nome === 'Salmo' ? 'O salmo muda a cada missa: ele vem da liturgia do dia. Cadastre aqui os salmos que o grupo já cantou.' : 'Ainda não há músicas cadastradas aqui.'}</div>`}</section>`;
+      ${ms.length ? `<ol class="ord">${ms.map(m => card(m, g, i++)).join('')}</ol>` : `<div class="empty">${q ? 'Nenhum canto encontrado.' : vazio}</div>`}</section>`;
   }).join('');
-  document.getElementById('res').innerHTML = html || '<div class="empty">Nenhuma música encontrada para essa busca.</div>';
+  document.getElementById('res').innerHTML = html || '<div class="empty">Nenhum canto encontrado para essa busca.</div>';
   const n = vistos.size;
-  document.getElementById('tot').textContent = n === 1 ? '1 música' : n + ' músicas';
+  document.getElementById('tot').textContent = n === 1 ? '1 canto' : n + ' cantos';
   A.gravar('bib', { modo: estado.modo, filtro: estado.filtro });
 }
 
-document.querySelector('.seg').addEventListener('click', e => {
+document.getElementById('seg').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   estado.modo = b.dataset.modo; estado.filtro = 'Todos'; history.replaceState(null, '', '#' + estado.modo); render();
 });
-document.getElementById('chips').addEventListener('click', e => {
-  const b = e.target.closest('.chip'); if (!b) return;
-  estado.filtro = b.dataset.f; render();
-});
+document.getElementById('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; estado.filtro = b.dataset.f; render(); });
 document.getElementById('q').addEventListener('input', e => { estado.q = e.target.value; render(); });
-document.getElementById('res').addEventListener('click', e => {
-  const b = e.target.closest('.add'); if (!b) return;
-  const m = B.musicas[Number(b.dataset.id)];
-  A.adicionarAoRascunho(m, b.dataset.mom);
-  A.toast(`"${m.titulo}" foi para ${b.dataset.mom} no seu repertório`);
-  b.outerHTML = `<p class="add nt">Adicionada em ${esc(b.dataset.mom)} · <a href="montar.html">abrir meu repertório</a></p>`;
+document.getElementById('nova').addEventListener('click', async () => {
+  const mom = estado.modo === 'momentos' && estado.filtro !== 'Todos' ? [estado.filtro] : [];
+  const r = await A.editarMaterial({ momentos: mom }, { nova: true });
+  if (r) { await carregarAcervo(); estado.modo = 'acervo'; render(); }
 });
+document.getElementById('res').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const m = MUS.find(x => x.chaveMat === b.dataset.k); if (!m) return;
+  const mus = { id: m.chaveMat, titulo: m.titulo, autor: m.autor, momentos: m.momentos, tempos: m.tempos, links: m.propria ? m.links.filter(() => !m.busca) : m.links };
+  const editar = async () => { const r = await A.editarMaterial(mus); if (r) { await carregarAcervo(); render(); } };
+  if (b.dataset.a === 'editar') return editar();
+  if (b.dataset.a === 'ver') return A.verMaterial(mus, editar);
+  if (b.dataset.a === 'add') {
+    A.adicionarAoRascunho(Object.assign({}, m, { mat: m.chaveMat }), b.dataset.mom);
+    A.toast(`"${m.titulo}" foi para ${b.dataset.mom} no seu repertório`);
+    b.outerHTML = `<a href="montar.html">${A.ico.play}Adicionada · abrir repertório</a>`;
+  }
+});
+addEventListener('resize', pilula);
 render();
+carregarAcervo().then(render);
 }
 </script>
 {% endblock %}

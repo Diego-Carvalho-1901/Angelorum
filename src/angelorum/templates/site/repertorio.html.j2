@@ -1,13 +1,13 @@
 {% extends "site/base.html.j2" %}
-{% block titulo %}Repertório · {{ rep.missa.titulo }}{% endblock %}
-{% block descricao %}Repertório da {{ rep.missa.titulo }} ({{ data_extenso }}) — {{ rep.grupo }}.{% endblock %}
+{% block titulo %}Repertório · {{ rep.missa.titulo }} · {{ site }}{% endblock %}
+{% block descricao %}Repertório de exemplo: {{ rep.missa.titulo }} ({{ data_extenso }}), do {{ rep.grupo }}.{% endblock %}
 {% block estilo %}
 <style>
-.volta{display:inline-flex;align-items:center;gap:6px;color:#d9b65c;text-decoration:none;font-size:16px;margin-bottom:18px;min-height:44px}
+.volta{display:inline-flex;align-items:center;gap:6px;color:#e9c766;text-decoration:none;font-size:16px;margin-bottom:18px;min-height:44px}
 .volta svg{width:14px;height:14px;fill:currentColor}
 .volta:hover{text-decoration:underline}
 .lado{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
-.lado .btn{border-color:#d9b65c88;background:#ffffff10;color:#fbf3dc;font-size:15px;min-height:40px}
+.lado .btn{border-color:#e9c76688;background:#ffffff12;color:#fbf0d2;font-size:15px;min-height:40px}
 @media(max-width:600px){.st{flex-direction:column;gap:2px}}
 </style>
 {% endblock %}
@@ -23,7 +23,7 @@
   <div class="wrap hgrid">
     <img class="crest" src="{{ raiz }}assets/logo.jpg" alt="Brasão do {{ rep.grupo }}: dois anjos tocando uma lira sob uma coroa">
     <div>
-      <div class="over">Repertório do {{ rep.grupo }}</div>
+      <div class="over">Repertório de exemplo · {{ rep.grupo }}</div>
       <h1>{{ rep.missa.titulo }}</h1>
       <div class="tempo">{{ rep.missa.tempo_liturgico }}{% if rep.missa.destaque %} · <i>{{ rep.missa.destaque }}</i>{% endif %}</div>
       <div class="facts">
@@ -57,7 +57,7 @@
 {% block script %}
 <script>
 {
-const A = Angelorum, esc = A.esc;
+const A = Cantai, esc = A.esc;
 const D = {{ dados_json | safe }};
 const $ = id => document.getElementById(id);
 
@@ -90,7 +90,7 @@ function render() {
       <div class="no">${A.ROMANOS[i]}</div>
       <div><div class="mo">${esc(m.momento)}${m.talvez ? '<span class="tz">a confirmar</span>' : ''}</div>
       <h3>${esc(m.titulo)}</h3><div class="au">${esc(m.autor)}</div>
-      ${A.links(m.links)}
+      <div class="links">${A.links(m.links)}</div>
       ${vz}${m.nota ? `<div class="nt">${esc(m.nota)}</div>` : ''}</div></li>`;
   }).join('');
   const tz = D.rep.filter(m => m.talvez).length;
@@ -102,7 +102,7 @@ conf.addEventListener('change', () => { A.gravar('conf', conf.checked); render()
 /* "Usar como base": leva este repertório para a página Montar repertório */
 $('base').addEventListener('click', () => {
   const r = A.rascunho();
-  r.itens = D.rep.map(m => ({ momento: m.momento.replace(/\s+(I|II|III|IV|V)$/, ''), titulo: m.titulo, autor: m.autor, links: m.links, busca: false, talvez: m.talvez }));
+  r.itens = D.rep.map(m => ({ momento: m.momento.replace(/\s+(I|II|III|IV|V)$/, ''), titulo: m.titulo, autor: m.autor, links: m.links, busca: false, talvez: m.talvez, mat: '' }));
   A.salvarRascunho(r);
 });
 render();

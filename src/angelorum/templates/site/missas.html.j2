@@ -1,5 +1,5 @@
 {% extends "site/base.html.j2" %}
-{% block titulo %}Missas do mês · {{ grupo }}{% endblock %}
+{% block titulo %}Missas do mês · {{ site }}{% endblock %}
 {% block estilo %}
 <style>
 .mbar{display:flex;align-items:center;gap:12px;margin-bottom:20px}
@@ -42,9 +42,9 @@
 {% block conteudo %}
 <section class="ph band">
   <div class="wrap">
-    <div class="kick">Agenda do ministério</div>
-    <h1>Missas do mês</h1>
-    <p>Toque numa missa para abrir o repertório. As que ainda não têm repertório aparecem como "ainda não publicado" até a coordenação liberar.</p>
+    <div class="kick entra">Calendário litúrgico</div>
+    <h1 class="entra">Missas do mês</h1>
+    <p class="entra">Domingos e solenidades do mês. Toque numa missa para abrir o repertório; as que ainda não têm aparecem como "Repertório ainda não publicado", com um atalho para montar.</p>
   </div>
 </section>
 <section class="band">
@@ -57,7 +57,7 @@
     <div class="lay">
       <aside class="cal" aria-label="Calendário do mês">
         <table><thead><tr>{% for d in ["dom","seg","ter","qua","qui","sex","sáb"] %}<th scope="col">{{ d }}</th>{% endfor %}</tr></thead><tbody id="grade"></tbody></table>
-        <div class="leg"><span><i class="p"></i>repertório publicado</span><span><i></i>ainda não publicado</span></div>
+        <div class="leg"><span><i class="p"></i>com repertório</span><span><i></i>ainda não publicado</span></div>
       </aside>
       <div class="lista" id="lista"></div>
     </div>
@@ -67,8 +67,16 @@
 {% block script %}
 <script>
 {
-const A = Angelorum, esc = A.esc;
-const AG = {{ agenda_json | safe }};
+const A = Cantai, esc = A.esc;
+const AG0 = {{ agenda_json | safe }};
+/* junta a agenda do site com os repertórios que o grupo salvou neste navegador */
+const AG = AG0.map(x => Object.assign({}, x));
+for (const r of A.meusRepertorios().filter(r => r.missa.data)) {
+  let x = AG.find(a => a.data === r.missa.data);
+  if (!x) { x = { data: r.missa.data, titulo: r.missa.titulo || r.missa.tempo || 'Missa do grupo', tempo: r.missa.tempo || '', horario: r.missa.horario, local: r.missa.local, cidade: r.missa.cidade }; AG.push(x); }
+  x.meu = r;
+}
+AG.sort((a, b) => a.data.localeCompare(b.data));
 const hoje = A.hoje();
 const chave = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
 const meses = [...new Set(AG.map(m => m.data.slice(0, 7)))].sort();
@@ -101,7 +109,7 @@ function render() {
   for (let d = 1; d <= dias; d++, c++) {
     if (c && c % 7 === 0) html += '</tr><tr>';
     const x = porDia[d], eHoje = y === hoje.getFullYear() && m - 1 === hoje.getMonth() && d === hoje.getDate();
-    const cls = 'd' + (x ? ' tem' : '') + (x && x.pagina ? ' pub' : '') + (eHoje ? ' hj' : '');
+    const cls = 'd' + (x ? ' tem' : '') + (x && (x.pagina || x.meu) ? ' pub' : '') + (eHoje ? ' hj' : '');
     html += x ? `<td><a class="${cls}" href="#m${x.data}" aria-label="${d}: ${esc(x.titulo)}">${d}</a></td>` : `<td><span class="${cls}">${d}</span></td>`;
   }
   while (c % 7) { html += '<td></td>'; c++; }
@@ -115,9 +123,11 @@ function render() {
     return `<article class="mc${n < 0 ? ' passou' : ''}" id="m${x.data}">
       <div class="dia" aria-hidden="true"><span>${A.MESES[d.getMonth()].slice(0, 3)}</span><b>${d.getDate()}</b><small>${A.DIAS[d.getDay()]}</small></div>
       <div><div class="tl">${esc(x.tempo)}</div><h3>${esc(x.titulo)}</h3><div class="meta">${esc(meta)}</div>
-      <div class="st2">${x.pagina
-        ? `<a class="btn pri" href="${esc(x.pagina)}">Abrir repertório</a><span class="pubok">${x.musicas} músicas${x.talvez ? ' · ' + x.talvez + ' a confirmar' : ''}</span>`
-        : '<span class="naopub">Repertório ainda não publicado</span>'}
+      <div class="st2">${x.meu
+        ? `<a class="btn pri" href="montar.html#rep-${esc(x.meu.id)}">Abrir o repertório do grupo</a><span class="pubok">${x.meu.itens.filter(s => s.titulo).length} cantos · salvo neste navegador</span>`
+        : x.pagina
+        ? `<a class="btn pri" href="${esc(x.pagina)}">Abrir repertório</a><span class="pubok">${x.nota ? esc(x.nota) + ' · ' : ''}${x.musicas} músicas</span>`
+        : `<span class="naopub">Repertório ainda não publicado</span><a class="btn sm" href="montar.html#nova-${esc(x.data)}">Montar este repertório</a>`}
       <span class="cd">${A.contagem(n)}</span></div></div></article>`;
   }).join('') : '<div class="empty">Nenhuma missa cadastrada neste mês.</div>';
 }
