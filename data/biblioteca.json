@@ -13,63 +13,333 @@
     "Pai Nosso",
     "Cordeiro de Deus",
     "Comunhão",
+    "Adoração ao Santíssimo",
     "Pós-Comunhão",
+    "Antífona Mariana",
     "Canto Final"
   ],
   "tempos": [
-    { "nome": "Advento", "cor": "roxo", "descricao": "As quatro semanas de preparação para o Natal" },
-    { "nome": "Natal", "cor": "branco", "descricao": "Da Noite de Natal ao Batismo do Senhor" },
-    { "nome": "Quaresma", "cor": "roxo", "descricao": "Da Quarta-feira de Cinzas à Quinta-feira Santa" },
-    { "nome": "Semana Santa", "cor": "vermelho", "descricao": "Ramos, Tríduo Pascal" },
-    { "nome": "Páscoa", "cor": "branco", "descricao": "Do Domingo da Ressurreição a Pentecostes" },
-    { "nome": "Pentecostes", "cor": "vermelho", "descricao": "Vinda do Espírito Santo" },
-    { "nome": "Nossa Senhora", "cor": "azul", "descricao": "Solenidades e festas marianas" },
-    { "nome": "Adoração", "cor": "branco", "descricao": "Corpus Christi, bênção e adoração ao Santíssimo" }
+    {
+      "nome": "Advento",
+      "cor": "roxo",
+      "descricao": "As quatro semanas de preparação para o Natal"
+    },
+    {
+      "nome": "Natal",
+      "cor": "branco",
+      "descricao": "Da Noite de Natal ao Batismo do Senhor"
+    },
+    {
+      "nome": "Quaresma",
+      "cor": "roxo",
+      "descricao": "Da Quarta-feira de Cinzas à Quinta-feira Santa"
+    },
+    {
+      "nome": "Semana Santa",
+      "cor": "vermelho",
+      "descricao": "Ramos, Tríduo Pascal"
+    },
+    {
+      "nome": "Páscoa",
+      "cor": "branco",
+      "descricao": "Do Domingo da Ressurreição a Pentecostes"
+    },
+    {
+      "nome": "Pentecostes",
+      "cor": "vermelho",
+      "descricao": "Vinda do Espírito Santo"
+    },
+    {
+      "nome": "Nossa Senhora",
+      "cor": "azul",
+      "descricao": "Solenidades e festas marianas"
+    },
+    {
+      "nome": "Adoração",
+      "cor": "branco",
+      "descricao": "Corpus Christi, bênção e adoração ao Santíssimo"
+    }
   ],
   "marcacoes_do_repertorio": {
-    "Eis que de Longe vem o Senhor": ["Advento"],
-    "Acendamos a Lamparina": ["Advento"],
-    "Preparai o Caminho": ["Advento"],
-    "Ó Hóstia Santa": ["Adoração"],
-    "Anima Christi": ["Adoração"]
+    "Eis que de Longe vem o Senhor": [
+      "Advento"
+    ],
+    "Acendamos a Lamparina": [
+      "Advento"
+    ],
+    "Preparai o Caminho": [
+      "Advento"
+    ],
+    "Ó Hóstia Santa": [
+      "Adoração"
+    ],
+    "Anima Christi": [
+      "Adoração"
+    ]
   },
-  "ignorar_do_repertorio": ["Salmo Responsorial"],
+  "ignorar_do_repertorio": [
+    "Salmo Responsorial"
+  ],
   "musicas": [
-    { "titulo": "Kyrie — Missa de Angelis", "autor": "Canto gregoriano (Missa VIII)", "momentos": ["Ato Penitencial"] },
-    { "titulo": "Gloria — Missa de Angelis", "autor": "Canto gregoriano (Missa VIII)", "momentos": ["Glória"],
-      "nota": "Não se canta o Glória nos domingos do Advento e da Quaresma." },
-    { "titulo": "Sanctus — Missa de Angelis", "autor": "Canto gregoriano (Missa VIII)", "momentos": ["Santo"] },
-    { "titulo": "Agnus Dei — Missa de Angelis", "autor": "Canto gregoriano (Missa VIII)", "momentos": ["Cordeiro de Deus"] },
-
-    { "titulo": "Rorate Caeli", "autor": "Canto gregoriano", "momentos": ["Entrada", "Comunhão"], "tempos": ["Advento"] },
-    { "titulo": "Veni, Veni, Emmanuel", "autor": "Hino tradicional", "momentos": ["Entrada", "Canto Final"], "tempos": ["Advento"] },
-    { "titulo": "Alma Redemptoris Mater", "autor": "Antífona mariana · canto gregoriano", "momentos": ["Canto Final"], "tempos": ["Advento", "Natal", "Nossa Senhora"] },
-
-    { "titulo": "Adeste Fideles", "autor": "Hino tradicional (séc. XVIII)", "momentos": ["Entrada", "Canto Final"], "tempos": ["Natal"] },
-    { "titulo": "Noite Feliz", "autor": "Franz Xaver Gruber", "momentos": ["Comunhão", "Canto Final"], "tempos": ["Natal"] },
-
-    { "titulo": "Attende Domine", "autor": "Canto gregoriano", "momentos": ["Entrada", "Ato Penitencial"], "tempos": ["Quaresma"] },
-    { "titulo": "Parce Domine", "autor": "Canto gregoriano", "momentos": ["Ato Penitencial"], "tempos": ["Quaresma"] },
-    { "titulo": "Stabat Mater", "autor": "Sequência · canto gregoriano", "momentos": ["Pós-Comunhão"], "tempos": ["Quaresma", "Semana Santa", "Nossa Senhora"] },
-    { "titulo": "Ubi Caritas", "autor": "Canto gregoriano", "momentos": ["Ofertório"], "tempos": ["Semana Santa"],
-      "nota": "Tradicional na Missa da Ceia do Senhor (Quinta-feira Santa)." },
-    { "titulo": "Pange Lingua", "autor": "São Tomás de Aquino · canto gregoriano", "momentos": ["Pós-Comunhão"], "tempos": ["Semana Santa", "Adoração"] },
-
-    { "titulo": "Victimae Paschali Laudes", "autor": "Sequência pascal · canto gregoriano", "momentos": ["Aclamação ao Evangelho"], "tempos": ["Páscoa"],
-      "nota": "Sequência cantada antes do Aleluia no Domingo de Páscoa." },
-    { "titulo": "Regina Caeli", "autor": "Antífona mariana · canto gregoriano", "momentos": ["Canto Final"], "tempos": ["Páscoa", "Nossa Senhora"] },
-
-    { "titulo": "Veni Creator Spiritus", "autor": "Hino · canto gregoriano", "momentos": ["Entrada", "Canto Final"], "tempos": ["Pentecostes"] },
-    { "titulo": "Veni Sancte Spiritus", "autor": "Sequência · canto gregoriano", "momentos": ["Aclamação ao Evangelho"], "tempos": ["Pentecostes"],
-      "nota": "Sequência de Pentecostes, cantada antes do Aleluia." },
-
-    { "titulo": "Salve Regina", "autor": "Antífona mariana · canto gregoriano", "momentos": ["Canto Final"], "tempos": ["Nossa Senhora"] },
-    { "titulo": "Ave Maria", "autor": "Franz Schubert", "momentos": ["Pós-Comunhão", "Canto Final"], "tempos": ["Nossa Senhora"] },
-
-    { "titulo": "Panis Angelicus", "autor": "César Franck", "momentos": ["Comunhão"], "tempos": ["Adoração"] },
-    { "titulo": "Ave Verum Corpus", "autor": "W. A. Mozart", "momentos": ["Comunhão", "Pós-Comunhão"], "tempos": ["Adoração"] },
-    { "titulo": "Adoro Te Devote", "autor": "São Tomás de Aquino · canto gregoriano", "momentos": ["Comunhão"], "tempos": ["Adoração"] },
-    { "titulo": "O Salutaris Hostia", "autor": "São Tomás de Aquino · canto gregoriano", "momentos": ["Comunhão"], "tempos": ["Adoração"] },
-    { "titulo": "Tantum Ergo", "autor": "São Tomás de Aquino · canto gregoriano", "momentos": ["Pós-Comunhão"], "tempos": ["Adoração"] }
+    {
+      "titulo": "Kyrie — Missa de Angelis",
+      "autor": "Canto gregoriano (Missa VIII)",
+      "momentos": [
+        "Ato Penitencial"
+      ]
+    },
+    {
+      "titulo": "Gloria — Missa de Angelis",
+      "autor": "Canto gregoriano (Missa VIII)",
+      "momentos": [
+        "Glória"
+      ],
+      "nota": "Não se canta o Glória nos domingos do Advento e da Quaresma."
+    },
+    {
+      "titulo": "Sanctus — Missa de Angelis",
+      "autor": "Canto gregoriano (Missa VIII)",
+      "momentos": [
+        "Santo"
+      ]
+    },
+    {
+      "titulo": "Agnus Dei — Missa de Angelis",
+      "autor": "Canto gregoriano (Missa VIII)",
+      "momentos": [
+        "Cordeiro de Deus"
+      ]
+    },
+    {
+      "titulo": "Rorate Caeli",
+      "autor": "Canto gregoriano",
+      "momentos": [
+        "Entrada",
+        "Comunhão"
+      ],
+      "tempos": [
+        "Advento"
+      ]
+    },
+    {
+      "titulo": "Veni, Veni, Emmanuel",
+      "autor": "Hino tradicional",
+      "momentos": [
+        "Entrada",
+        "Canto Final"
+      ],
+      "tempos": [
+        "Advento"
+      ]
+    },
+    {
+      "titulo": "Alma Redemptoris Mater",
+      "autor": "Antífona mariana · canto gregoriano",
+      "momentos": [
+        "Antífona Mariana"
+      ],
+      "tempos": [
+        "Advento",
+        "Natal",
+        "Nossa Senhora"
+      ]
+    },
+    {
+      "titulo": "Adeste Fideles",
+      "autor": "Hino tradicional (séc. XVIII)",
+      "momentos": [
+        "Entrada",
+        "Canto Final"
+      ],
+      "tempos": [
+        "Natal"
+      ]
+    },
+    {
+      "titulo": "Noite Feliz",
+      "autor": "Franz Xaver Gruber",
+      "momentos": [
+        "Comunhão",
+        "Canto Final"
+      ],
+      "tempos": [
+        "Natal"
+      ]
+    },
+    {
+      "titulo": "Attende Domine",
+      "autor": "Canto gregoriano",
+      "momentos": [
+        "Entrada",
+        "Ato Penitencial"
+      ],
+      "tempos": [
+        "Quaresma"
+      ]
+    },
+    {
+      "titulo": "Parce Domine",
+      "autor": "Canto gregoriano",
+      "momentos": [
+        "Ato Penitencial"
+      ],
+      "tempos": [
+        "Quaresma"
+      ]
+    },
+    {
+      "titulo": "Stabat Mater",
+      "autor": "Sequência · canto gregoriano",
+      "momentos": [
+        "Pós-Comunhão"
+      ],
+      "tempos": [
+        "Quaresma",
+        "Semana Santa",
+        "Nossa Senhora"
+      ]
+    },
+    {
+      "titulo": "Ubi Caritas",
+      "autor": "Canto gregoriano",
+      "momentos": [
+        "Ofertório"
+      ],
+      "tempos": [
+        "Semana Santa"
+      ],
+      "nota": "Tradicional na Missa da Ceia do Senhor (Quinta-feira Santa)."
+    },
+    {
+      "titulo": "Pange Lingua",
+      "autor": "São Tomás de Aquino · canto gregoriano",
+      "momentos": [
+        "Pós-Comunhão",
+        "Adoração ao Santíssimo"
+      ],
+      "tempos": [
+        "Semana Santa",
+        "Adoração"
+      ]
+    },
+    {
+      "titulo": "Victimae Paschali Laudes",
+      "autor": "Sequência pascal · canto gregoriano",
+      "momentos": [
+        "Aclamação ao Evangelho"
+      ],
+      "tempos": [
+        "Páscoa"
+      ],
+      "nota": "Sequência cantada antes do Aleluia no Domingo de Páscoa."
+    },
+    {
+      "titulo": "Regina Caeli",
+      "autor": "Antífona mariana · canto gregoriano",
+      "momentos": [
+        "Antífona Mariana"
+      ],
+      "tempos": [
+        "Páscoa",
+        "Nossa Senhora"
+      ]
+    },
+    {
+      "titulo": "Veni Creator Spiritus",
+      "autor": "Hino · canto gregoriano",
+      "momentos": [
+        "Entrada",
+        "Canto Final"
+      ],
+      "tempos": [
+        "Pentecostes"
+      ]
+    },
+    {
+      "titulo": "Veni Sancte Spiritus",
+      "autor": "Sequência · canto gregoriano",
+      "momentos": [
+        "Aclamação ao Evangelho"
+      ],
+      "tempos": [
+        "Pentecostes"
+      ],
+      "nota": "Sequência de Pentecostes, cantada antes do Aleluia."
+    },
+    {
+      "titulo": "Salve Regina",
+      "autor": "Antífona mariana · canto gregoriano",
+      "momentos": [
+        "Antífona Mariana"
+      ],
+      "tempos": [
+        "Nossa Senhora"
+      ]
+    },
+    {
+      "titulo": "Ave Maria",
+      "autor": "Franz Schubert",
+      "momentos": [
+        "Pós-Comunhão",
+        "Canto Final"
+      ],
+      "tempos": [
+        "Nossa Senhora"
+      ]
+    },
+    {
+      "titulo": "Panis Angelicus",
+      "autor": "César Franck",
+      "momentos": [
+        "Comunhão"
+      ],
+      "tempos": [
+        "Adoração"
+      ]
+    },
+    {
+      "titulo": "Ave Verum Corpus",
+      "autor": "W. A. Mozart",
+      "momentos": [
+        "Comunhão",
+        "Pós-Comunhão"
+      ],
+      "tempos": [
+        "Adoração"
+      ]
+    },
+    {
+      "titulo": "Adoro Te Devote",
+      "autor": "São Tomás de Aquino · canto gregoriano",
+      "momentos": [
+        "Comunhão",
+        "Adoração ao Santíssimo"
+      ],
+      "tempos": [
+        "Adoração"
+      ]
+    },
+    {
+      "titulo": "O Salutaris Hostia",
+      "autor": "São Tomás de Aquino · canto gregoriano",
+      "momentos": [
+        "Comunhão",
+        "Adoração ao Santíssimo"
+      ],
+      "tempos": [
+        "Adoração"
+      ]
+    },
+    {
+      "titulo": "Tantum Ergo",
+      "autor": "São Tomás de Aquino · canto gregoriano",
+      "momentos": [
+        "Pós-Comunhão",
+        "Adoração ao Santíssimo"
+      ],
+      "tempos": [
+        "Adoração"
+      ]
+    }
   ]
 }
