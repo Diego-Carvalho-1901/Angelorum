@@ -24,25 +24,58 @@
     return c + ' ' + n.map(v => +(v * k).toFixed(3)).join(' ') + ' ';
   });
 
+  /* Converte uma imagem para o PDF sem estourar a memória do celular: decodifica uma vez, reduz para no máximo
+     LADO px no lado maior e embute como JPEG (ou PNG, para a logo com transparência). PNG/JPEG pequenos entram direto. */
+  const LADO = 2400;
+  async function decodificar(blob) {
+    if (window.createImageBitmap) { try { return await createImageBitmap(blob); } catch (e) { /* tenta pelo <img> */ } }
+    const url = URL.createObjectURL(blob);
+    try { return await new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => erro(new Error('a imagem não abriu')); i.src = url; }); }
+    finally { URL.revokeObjectURL(url); }
+  }
+  async function embutirImagem(doc, blob, { transparente = false } = {}) {
+    const tipo = await A.tipoReal(blob);
+    if (!/^image\//.test(tipo)) throw new Error('o arquivo não é uma imagem');
+    const img = await decodificar(blob);
+    const w0 = img.width || img.naturalWidth, h0 = img.height || img.naturalHeight;
+    try {
+      if (!w0 || !h0) throw new Error('a imagem está vazia');
+      if (w0 * h0 / 1e6 > A.LIMITES.megapixels * 1.5) throw new Error(`a imagem é grande demais (${Math.round(w0 * h0 / 1e6)} megapixels)`);
+      const cabe = Math.max(w0, h0) <= LADO;
+      if (cabe && (tipo === 'image/png' || tipo === 'image/jpeg')) {
+        const bytes = new Uint8Array(await blob.arrayBuffer());
+        try { return tipo === 'image/png' ? await doc.embedPng(bytes) : await doc.embedJpg(bytes); } catch (e) { /* converte abaixo */ }
+      }
+      const k = Math.min(1, LADO / Math.max(w0, h0)), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(w0 * k)); c.height = Math.max(1, Math.round(h0 * k));
+      const g = c.getContext('2d');
+      if (!transparente) { g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); }
+      g.drawImage(img, 0, 0, c.width, c.height);
+      const saida = transparente ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', .9);
+      c.width = c.height = 0;                                   // libera a memória do canvas
+      const bytes = b64(saida.split(',')[1]);
+      return transparente ? doc.embedPng(bytes) : doc.embedJpg(bytes);
+    } finally { if (img.close) img.close(); }
+  }
   async function imagemDoGrupo(doc) {
     const blob = await A.acervo.arquivo('logo-grupo'); if (!blob) return null;
-    const bytes = new Uint8Array(await blob.arrayBuffer());
-    if (blob.type === 'image/png') return doc.embedPng(bytes);
-    if (blob.type === 'image/jpeg') return doc.embedJpg(bytes);
-    // outros formatos (webp, gif…): converte para PNG num canvas
-    const img = await new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = URL.createObjectURL(blob); });
-    const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; c.getContext('2d').drawImage(img, 0, 0);
-    return doc.embedPng(b64(c.toDataURL('image/png').split(',')[1]));
+    return embutirImagem(doc, blob, { transparente: true });
   }
 
-  async function imagemDeArquivo(doc, blob) {
-    const bytes = new Uint8Array(await blob.arrayBuffer());
-    try { if (blob.type === 'image/png') return await doc.embedPng(bytes); if (blob.type === 'image/jpeg') return await doc.embedJpg(bytes); } catch (e) {}
-    const img = await new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = URL.createObjectURL(blob); });
-    const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
-    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0);
-    return doc.embedJpg(b64(c.toDataURL('image/jpeg', .92).split(',')[1]));
-  }
+  /* Confere o tamanho total antes de começar (evita travar o celular no meio). Devolve a lista de anexos de cada canto. */
+  A.conferirPdfRepertorio = async R => {
+    let bytes = 0, paginas = 0;
+    const porMusica = [];
+    for (const s of R.itens.filter(x => x.titulo)) {
+      const rec = await A.acervo.obter(A.chaveMaterial(s)).catch(() => null);
+      for (const a of (rec && rec.anexos) || []) { bytes += a.tam || 0; paginas += a.paginas || 1; }
+      porMusica.push({ s, rec });
+    }
+    const problemas = [];
+    if (bytes > A.LIMITES.pdfTotalBytes) problemas.push(`as partituras somam ${A.MB(bytes)} (o limite para um PDF é ${A.MB(A.LIMITES.pdfTotalBytes)})`);
+    if (paginas > A.LIMITES.pdfTotalPaginas) problemas.push(`as partituras somam ${paginas} páginas (o limite é ${A.LIMITES.pdfTotalPaginas})`);
+    return { bytes, paginas, problemas, porMusica };
+  };
 
   A.gerarPdfRepertorio = async (R, progresso = () => {}) => {
     progresso('Preparando as fontes…');
@@ -89,7 +122,9 @@
     // ---------- símbolo
     const simb = (window.CantaiSimbolos || []).find(s => s.id === (R.pdf && R.pdf.simbolo)) || (window.CantaiSimbolos || [])[0];
     let imgSimbolo = null;
-    if (R.pdf && R.pdf.simbolo === 'grupo') imgSimbolo = await imagemDoGrupo(doc).catch(() => null);
+    const omitidos = [];   // { musica, arquivo, motivo } — mostrados antes do download
+    let incluidos = 0;
+    if (R.pdf && R.pdf.simbolo === 'grupo') imgSimbolo = await imagemDoGrupo(doc).catch(e => { omitidos.push({ musica: 'Capa', arquivo: 'logo do grupo', motivo: e.message || 'não abriu' }); return null; });
     if (!imgSimbolo && (!simb || simb.imagem || (R.pdf && R.pdf.simbolo === 'grupo'))) imgSimbolo = await doc.embedPng(b64(F.capa));
     const desenharSimbolo = (pg, cx, cy, tam) => {
       if (imgSimbolo) { const k = Math.min(tam / imgSimbolo.width, tam / imgSimbolo.height); const w = imgSimbolo.width * k, h = imgSimbolo.height * k; pg.drawImage(imgSimbolo, { x: cx - w / 2, y: cy - h / 2, width: w, height: h }); return; }
@@ -202,12 +237,24 @@
 
       // partituras
       for (const a of (rec && rec.anexos) || []) {
-        const blob = await A.acervo.arquivo(a.id); if (!blob) continue;
+        const blob = await A.acervo.arquivo(a.id).catch(() => null);
+        const omitir = motivo => {
+          omitidos.push({ musica: s.titulo, arquivo: a.nome, motivo });
+          if (cur < 80) novaPagina(titulo, true);
+          pg.drawText(limpar(fI, `Partitura não incluída: ${a.nome} (${motivo}).`), { x: M, y: cur - 14, size: 11, font: fI, color: RUBRICA, maxWidth: W - 2 * M });
+          cur -= 30;
+        };
+        if (!blob) { omitir('arquivo não encontrado no acervo'); continue; }
         algo = true;
         if (/pdf/.test(a.tipo) || /\.pdf$/i.test(a.nome)) {
           let paginas = [];
-          try { const src = await PDFDocument.load(new Uint8Array(await blob.arrayBuffer()), { ignoreEncryption: true }); paginas = await doc.embedPdf(src, src.getPageIndices()); }
-          catch (e) { pg.drawText(limpar(fI, `Não foi possível ler o PDF "${a.nome}".`), { x: M, y: cur - 14, size: 12, font: fI, color: RUBRICA }); cur -= 30; continue; }
+          try {
+            const src = await PDFDocument.load(new Uint8Array(await blob.arrayBuffer()), { ignoreEncryption: true, updateMetadata: false });
+            const n = src.getPageCount();
+            if (n > A.LIMITES.paginasPdf) { omitir(`${n} páginas; o limite é ${A.LIMITES.paginasPdf}`); continue; }
+            paginas = await doc.embedPdf(src, src.getPageIndices());
+          } catch (e) { omitir('o PDF não pôde ser lido'); continue; }
+          incluidos++;
           for (const ep of paginas) {
             if (cur < H * .55) novaPagina(titulo, true);
             const maxW = W - 2 * M, maxH = cur - 44, k = Math.min(maxW / ep.width, maxH / ep.height);
@@ -216,7 +263,8 @@
             cur -= h + 16;
           }
         } else {
-          let img; try { img = await imagemDeArquivo(doc, blob); } catch (e) { continue; }
+          let img; try { img = await embutirImagem(doc, blob); } catch (e) { omitir(e && e.message || 'a imagem não abriu'); continue; }
+          incluidos++;
           const maxW = W - 2 * M; let k = maxW / img.width; let h = img.height * k;
           if (h > cur - 44) { if (cur < H * .55) novaPagina(titulo, true); k = Math.min(maxW / img.width, (cur - 44) / img.height); h = img.height * k; }
           const w = img.width * k;
@@ -228,7 +276,8 @@
         const t = 'Cifra e partitura ainda não cadastradas para esta música.';
         pg.drawText(limpar(fI, t), { x: (W - fI.widthOfTextAtSize(t, 13)) / 2, y: cur - 8, size: 13, font: fI, color: SUAVE });
         const lk = (s.links || [])[0];
-        if (lk && !s.busca) { const u = limpar(fR, 'Ouvir: ' + lk[1]); const sz = Math.min(11, (W - 2 * M) / fR.widthOfTextAtSize(u, 1)); pg.drawText(u, { x: (W - fR.widthOfTextAtSize(u, sz)) / 2, y: cur - 30, size: sz, font: fR, color: SUAVE }); }
+        const lkOk = lk && !s.busca && A.urlSegura(lk[1]);
+        if (lkOk) { const u = limpar(fR, 'Ouvir: ' + lkOk); const sz = Math.min(11, (W - 2 * M) / fR.widthOfTextAtSize(u, 1)); pg.drawText(u, { x: (W - fR.widthOfTextAtSize(u, sz)) / 2, y: cur - 30, size: sz, font: fR, color: SUAVE }); }
       }
     }
 
@@ -259,8 +308,10 @@
     doc.getPages().forEach((p, i) => { if (i >= 2) rodape(p, i + 1); });
     doc.setTitle(`${cab}${grupo ? ' · ' + grupo : ''}${m.data ? ' · ' + A.ddmm(m.data) : ''}`);
     doc.setAuthor(grupo || 'Cantai'); doc.setCreator('Cantai'); doc.setProducer('Cantai (pdf-lib)');
+    progresso('Salvando o arquivo…');
+    const bytes = await doc.save();
     progresso('Pronto!');
-    return doc.save();
+    return { bytes, omitidos, incluidos, paginas: doc.getPageCount() };
   };
 
   A.nomeArquivoPdf = R => {

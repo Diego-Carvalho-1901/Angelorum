@@ -8,8 +8,7 @@
 <link rel="icon" href="assets/cantai-c-mini.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/cantai-icone.png">
 <meta name="theme-color" content="#f8f1e1">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;700&family=Pirata+One&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fontes-web/EBGaramond-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/cantai.css">
 <style>
 /* ---- abertura: o C iluminado sobre a noite de lápis-lazúli, com uma melodia sendo escrita na pauta ---- */
@@ -95,10 +94,10 @@
     <a href="index.html" aria-label="Cantai — início" style="display:flex;height:44px;color:var(--tinta)"><span class="marca " role="img" aria-label="Cantai"><img class="marca-c" src="assets/cantai-c-mini.svg" alt=""><svg class="marca-t" viewBox="-60 -900 2050 1060" aria-hidden="true"><g class="marca-pauta" stroke-width="22"><line x1="-40" x2="1990" y1="0" y2="0"/><line x1="-40" x2="1990" y1="-198" y2="-198"/><line x1="-40" x2="1990" y1="-396" y2="-396"/><line x1="-40" x2="1990" y1="-594" y2="-594"/></g><path class="marca-letras" d="M360 -438V-155Q360 -118 372.0 -103.5Q384 -89 409 -83V-61L300 0Q278 -9 259.0 -29.5Q240 -50 240 -67L115 0Q112 -2 106.0 -5.5Q100 -9 85.5 -20.5Q71 -32 60 -45Q30 -78 30 -120V-284Q30 -300 82.0 -325.0Q134 -350 186 -366L239 -383Q239 -440 209.0 -462.5Q179 -485 93 -485V-515Q248 -570 267 -570Q300 -570 330.0 -527.0Q360 -484 360 -438ZM240 -112V-338Q215 -329 202.5 -323.0Q190 -317 176 -304Q150 -280 150 -221V-156Q150 -130 165.5 -113.5Q181 -97 200.0 -97.0Q219 -97 240 -112Z M460 -68V-407Q460 -440 446.0 -464.0Q432 -488 411 -488V-510Q418 -511 520 -571Q527 -569 537.0 -565.5Q547 -562 563.5 -546.0Q580 -530 580 -509Q586 -512 614 -528Q688 -570 702 -570Q734 -570 762.0 -528.0Q790 -486 790 -451V-148Q790 -93 839 -83V-61L730 0Q708 -9 689.0 -29.5Q670 -50 670 -68V-358Q670 -414 657.5 -443.5Q645 -473 613 -473L580 -467V-148Q580 -87 621 -79V-57L520 0Q498 -9 479.0 -29.5Q460 -50 460 -68Z M1010 -674V-555H1061L1051 -506H1010V-148Q1010 -87 1051 -79V-57L950 0Q928 -9 909.0 -29.5Q890 -50 890 -68V-505H849L859 -547Q889 -547 931.5 -587.5Q974 -628 982 -674Z M1420 -438V-155Q1420 -118 1432.0 -103.5Q1444 -89 1469 -83V-61L1360 0Q1338 -9 1319.0 -29.5Q1300 -50 1300 -67L1175 0Q1172 -2 1166.0 -5.5Q1160 -9 1145.5 -20.5Q1131 -32 1120 -45Q1090 -78 1090 -120V-284Q1090 -300 1142.0 -325.0Q1194 -350 1246 -366L1299 -383Q1299 -440 1269.0 -462.5Q1239 -485 1153 -485V-515Q1308 -570 1327 -570Q1360 -570 1390.0 -527.0Q1420 -484 1420 -438ZM1300 -112V-338Q1275 -329 1262.5 -323.0Q1250 -317 1236 -304Q1210 -280 1210 -221V-156Q1210 -130 1225.5 -113.5Q1241 -97 1260.0 -97.0Q1279 -97 1300 -112Z M1640 -502V-148Q1640 -87 1681 -79V-57L1580 0Q1558 -9 1539.0 -29.5Q1520 -50 1520 -68V-422Q1520 -483 1479 -491V-513L1580 -570Q1602 -561 1621.0 -540.5Q1640 -520 1640 -502Z"/><path class="marca-rubrica" d="M1508 -744l70 -70 70 70 -70 70z"/><g class="marca-rubrica"><path d="M1860 -451l55 55 -55 55 -55 -55z"/><rect x="1902" y="-626" width="16" height="185"/></g></svg></span></a>
     <span class="grupo-nome" data-grupo=""></span>
     <ul>
-      <li><a class="lk" href="index.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5"/></svg><span class="lg">Início</span><span class="ct" aria-hidden="true">Início</span></a></li>
-      <li><a class="lk" href="missas.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="lg">Missas do mês</span><span class="ct" aria-hidden="true">Missas</span></a></li>
-      <li><a class="lk" href="biblioteca.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 11h18M3 15h18M3 19h18"/><rect x="7" y="8" width="3" height="3" fill="currentColor"/><rect x="13" y="12" width="3" height="3" fill="currentColor"/></svg><span class="lg">Biblioteca</span><span class="ct" aria-hidden="true">Biblioteca</span></a></li>
-      <li><a class="lk" href="montar.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M4 12h7M4 18h5"/><path d="M14 20l1.5-4.5L21 10a1.6 1.6 0 00-2.3-2.3L13.2 13.2z"/></svg><span class="lg">Montar repertório</span><span class="ct" aria-hidden="true">Montar</span></a></li>
+      <li><a class="lk" href="index.html" aria-label="Início" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5"/></svg><span class="lg">Início</span><span class="ct" aria-hidden="true">Início</span></a></li>
+      <li><a class="lk" href="missas.html" aria-label="Missas do mês"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="lg">Missas do mês</span><span class="ct" aria-hidden="true">Missas</span></a></li>
+      <li><a class="lk" href="biblioteca.html" aria-label="Biblioteca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 11h18M3 15h18M3 19h18"/><rect x="7" y="8" width="3" height="3" fill="currentColor"/><rect x="13" y="12" width="3" height="3" fill="currentColor"/></svg><span class="lg">Biblioteca</span><span class="ct" aria-hidden="true">Biblioteca</span></a></li>
+      <li><a class="lk" href="montar.html" aria-label="Montar repertório"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M4 12h7M4 18h5"/><path d="M14 20l1.5-4.5L21 10a1.6 1.6 0 00-2.3-2.3L13.2 13.2z"/></svg><span class="lg">Montar repertório</span><span class="ct" aria-hidden="true">Montar</span></a></li>
     </ul>
   </div>
 </header>
@@ -206,8 +205,8 @@ if (!reduzir) {
 /* cartão do grupo */
 async function desenharGrupo() {
   const p = A.perfil(), el = document.getElementById('grupo');
-  const logo = await A.acervo.arquivo('logo-grupo').catch(() => null);
-  const pv = logo ? `<img src="${URL.createObjectURL(logo)}" alt="Logo do grupo">` : '<span class="dica">logo</span>';
+  const logo = await A.urlLogo().catch(() => null);
+  const pv = logo ? `<img src="${logo}" alt="Logo do grupo">` : '<span class="dica">logo</span>';
   el.innerHTML = p.grupo ? `
     <div class="rot">Seu grupo</div><h2>${esc(p.grupo)}</h2>
     <div class="meta">${p.cidade ? esc(p.cidade) + ' · ' : ''}o nome entra na capa do PDF e nas mensagens.</div>
@@ -225,8 +224,8 @@ async function desenharGrupo() {
   const lg = document.getElementById('logo');
   if (lg) lg.addEventListener('change', async e => {
     const f = e.target.files[0]; if (!f) return;
-    if (f.size > 8e6) return A.toast('A imagem passa de 8 MB');
-    await A.acervo.guardarArquivoComo('logo-grupo', f);
+    e.target.value = '';
+    try { await A.guardarLogo(f); } catch (err) { return A.toast('Logo não aceita: ' + err.message); }
     A.toast('Logo do grupo guardada'); desenharGrupo();
   });
 }
@@ -234,20 +233,21 @@ desenharGrupo();
 
 /* próxima missa: a primeira da agenda ou dos repertórios salvos, a partir de hoje */
 const hoje = A.hoje();
-const meus = A.meusRepertorios().filter(r => r.missa.data);
-const datas = [...new Set([...AG.map(m => m.data), ...meus.map(r => r.missa.data)])].filter(d => A.data(d) >= hoje).sort();
+const meus = A.meusRepertorios().filter(r => A.dataValida(r.missa.data))
+  .sort((a, b) => (a.missa.data + (a.missa.horario || '').padStart(5, '0')).localeCompare(b.missa.data + (b.missa.horario || '').padStart(5, '0')));
+const datas = [...new Set([...AG.map(m => m.data), ...meus.map(r => r.missa.data)])].filter(d => A.dataValida(d) && A.data(d) >= hoje).sort();
 const box = document.getElementById('prox');
 if (datas.length) {
-  const dt = datas[0], ag = AG.find(m => m.data === dt), meu = meus.find(r => r.missa.data === dt);
+  const dt = datas[0], ag = AG.find(m => m.data === dt), doDia = meus.filter(r => r.missa.data === dt), meu = doDia[0];
   const d = A.data(dt), n = A.diasAte(dt);
   const titulo = meu ? (meu.missa.titulo || meu.missa.tempo || 'Missa') : ag.titulo;
   const sub = meu ? [meu.missa.tempo, meu.missa.horario && 'às ' + meu.missa.horario, meu.missa.local].filter(Boolean).join(' · ') : [ag.tempo, ag.horario && 'às ' + ag.horario, ag.local].filter(Boolean).join(' · ');
   box.innerHTML = `<div class="rot">Próxima missa</div>
     <div class="prox"><div class="folhinha" aria-hidden="true"><span>${A.MESES[d.getMonth()].slice(0, 3)}</span><b>${d.getDate()}</b><small>${A.DIAS[d.getDay()]}</small></div>
     <div><h2>${esc(titulo)}</h2><div class="meta">${esc(sub)}</div>
-      ${meu ? '<div class="meta" style="color:var(--verde)">Repertório do seu grupo salvo</div>' : ag && ag.pagina ? '' : '<div class="naopub">Repertório ainda não publicado</div>'}
+      ${meu ? `<div class="meta" style="color:var(--verde)">Repertório do seu grupo salvo${doDia.length > 1 ? ` · e mais ${doDia.length - 1} neste dia (veja em Missas do mês)` : ''}</div>` : ag && ag.pagina ? '' : '<div class="naopub">Repertório ainda não publicado</div>'}
       <div class="acoes2"><span class="pill">${A.contagem(n)}</span>
-      ${meu ? `<a class="btn pri sm" href="montar.html#rep-${esc(meu.id)}">Abrir repertório</a>` : ag && ag.pagina ? `<a class="btn pri sm" href="${esc(ag.pagina)}">Abrir repertório</a>` : `<a class="btn sm" href="montar.html#nova-${esc(dt)}">Montar o repertório</a>`}</div></div></div>`;
+      ${meu ? `<a class="btn pri sm" href="montar.html#rep-${encodeURIComponent(meu.id)}">Abrir repertório</a>` : ag && ag.pagina ? `<a class="btn pri sm" href="${esc(ag.pagina)}">Abrir repertório</a>` : `<a class="btn sm" href="montar.html#nova-${esc(dt)}">Montar o repertório</a>`}</div></div></div>`;
 } else box.innerHTML = '<div class="rot">Próxima missa</div><h2>Nenhuma missa marcada</h2><div class="meta">Monte um repertório e salve: ele aparece aqui.</div>';
 }
 </script>
