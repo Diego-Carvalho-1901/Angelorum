@@ -2,6 +2,41 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [2.0.0] — 2026-12-09
+
+O site do ministério virou o **Cantai**: uma ferramenta para qualquer grupo de música litúrgica.
+
+### Adicionado
+- **Identidade Cantai:** C iluminado (ouro, lápis-lazúli e vermelhão, com pauta gregoriana no miolo), letreiro
+  "antai" em letra gótica sobre pauta de 4 linhas com punctum e custos, paleta de pergaminho e rubricas, fontes
+  Pirata One, EB Garamond e JetBrains Mono.
+- **Perfil do grupo** (nome, cidade e logo), usado no menu, na mensagem do WhatsApp e no PDF.
+- **Acervo de cifras e partituras** no navegador (IndexedDB): editor com prévia da cifra (acordes em laranja), tom,
+  partituras em imagem ou PDF (botão ou arrastar), **Nova música** e aba **Meu acervo** na biblioteca.
+- **Cifra e partitura no Montar repertório**, em cada momento. Cantos digitados viram músicas do acervo.
+- **PDF do repertório** gerado no navegador com pdf-lib: capa com nome do grupo, símbolo e informações da missa;
+  sumário com páginas; cifras em caixa escura; partituras em imagem e PDF anexadas. Botão **Baixar PDF do
+  repertório** no fim do Montar repertório.
+- **Símbolos da capa** em traço fino dentro de um medalhão: Sagrado Coração, Maria (Ave Maria), Cruz florida,
+  Cálice e hóstia, Coroa, Chi-Rho, Estrela de Belém, Lira, Clave e neumas, além do C iluminado e da logo do grupo.
+  Gerados e centralizados por `ferramentas/simbolos_fonte.py`.
+- **Salvar nos meus repertórios**: os repertórios salvos aparecem em Missas do mês e na próxima missa do início.
+  Missas sem repertório ganham o botão **Montar este repertório**.
+- Abertura animada nova (C flutuante em 3D e melodia sendo escrita na pauta), **transições entre páginas**,
+  botões com brilho, janelas animadas e filtros deslizantes.
+- Agenda de **janeiro de 2027**; momentos **Adoração ao Santíssimo** e **Antífona Mariana** na biblioteca.
+- `docs/LICENCAS-DE-TERCEIROS.md`; 5 testes novos (39 no total).
+
+### Alterado
+- Textos e títulos genéricos para qualquer grupo; o repertório do Ministério Angelorum vira **exemplo**
+  (campo `nota` na agenda).
+- `angelorum.css` / `angelorum.js` → `cantai.css` / `cantai.js`; `site.py` copia `static/` inteiro e gera
+  `assets/fontes.js`.
+- Documentação reescrita para o Cantai.
+
+### Removido
+- Identidade visual da versão 1.x (azul do brasão, Cinzel) nas páginas gerais.
+
 ## [1.1.0] — 2026-12-04
 
 O site deixa de ser uma página só e vira um pequeno portal do ministério.

@@ -1,5 +1,12 @@
 # Formato dos dados
 
+Há dois lugares onde o Cantai guarda dados:
+
+- **no repositório** (`data/*.json`): o que todos os visitantes veem — agenda, biblioteca base e repertórios
+  publicados. É o que este documento descreve nas seções abaixo;
+- **no navegador de quem usa**: perfil do grupo, acervo de cifras e partituras, repertórios salvos. Esses dados
+  estão descritos na [última seção](#dados-guardados-no-navegador).
+
 O projeto usa três tipos de arquivo JSON em `data/`:
 
 1. **Repertório** (`missa-AAAA-MM-DD.json`) — uma missa e suas músicas. Descrito logo abaixo.
@@ -109,7 +116,7 @@ JSON Schema: [`schema/agenda.schema.json`](schema/agenda.schema.json).
 
 | Campo | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
-| `grupo` | texto | não | Padrão `"Ministério Angelorum"` |
+| `grupo` | texto | não | Padrão `"Cantai"` |
 | `missas` | lista | **sim** | Uma entrada por missa; a ordem no arquivo não importa (o site ordena por data) |
 
 ### `missas[]`
@@ -121,7 +128,8 @@ JSON Schema: [`schema/agenda.schema.json`](schema/agenda.schema.json).
 | `tempo_liturgico` | texto | não | `"Quarto Domingo do Advento"` | |
 | `horario` | texto | não | `"8:30"` | Se faltar e houver repertório, vem do repertório |
 | `local` / `cidade` | texto | não | `"Paróquia São José Operário"` | Idem |
-| `repertorio` | texto | não | `"missa-2026-12-13.json"` | Arquivo em `data/`. **Sem este campo, o site mostra "Repertório ainda não publicado".** |
+| `repertorio` | texto | não | `"missa-2026-12-13.json"` | Arquivo em `data/`. **Sem este campo, o site mostra "Repertório ainda não publicado"** (a menos que o grupo tenha salvo um repertório dele para essa data). |
+| `nota` | texto | não | `"Exemplo do Ministério Angelorum"` | Aparece ao lado do botão do repertório publicado. |
 
 Regras: a `data` da agenda precisa ser a mesma do `missa.data` do repertório apontado.
 
@@ -139,7 +147,7 @@ JSON Schema: [`schema/biblioteca.schema.json`](schema/biblioteca.schema.json).
 
 | Campo | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
-| `momentos` | lista de textos | **sim** | Momentos da missa, na ordem da celebração. Definem os filtros e a numeração na biblioteca. |
+| `momentos` | lista de textos | **sim** | Momentos da missa, na ordem da celebração. Definem os filtros da biblioteca e as opções do Montar repertório. Hoje são 16: Entrada, Ato Penitencial, Música para a Vela, Glória, Salmo, Aclamação ao Evangelho, Ofertório, Santo, Doxologia, Pai Nosso, Cordeiro de Deus, Comunhão, Adoração ao Santíssimo, Pós-Comunhão, Antífona Mariana e Canto Final. |
 | `tempos` | lista | não | `{ "nome", "cor", "descricao" }`. `cor` é a cor litúrgica: `roxo`, `branco`, `vermelho`, `verde`, `azul`. |
 | `marcacoes_do_repertorio` | objeto | não | Título de uma música dos repertórios → tempos em que ela também deve aparecer. Ex.: `"Preparai o Caminho": ["Advento"]`. |
 | `ignorar_do_repertorio` | lista | não | Títulos dos repertórios que não entram na biblioteca. Ex.: `"Salmo Responsorial"`. |
@@ -166,3 +174,60 @@ Erros possíveis:
 |---|---|
 | Momento que não está na lista | `biblioteca.musicas[0]: momento desconhecido 'Abertura' (use um de biblioteca.momentos)` |
 | Tempo que não está na lista | `…: tempo desconhecido 'Natall' (use um de biblioteca.tempos)` |
+
+
+## Dados guardados no navegador
+
+Tudo o que o grupo cria no site fica no navegador de quem usa e não vai para o repositório.
+
+### `localStorage` (prefixo `cantai-`)
+
+| Chave | Formato |
+|---|---|
+| `cantai-perfil` | `{ "grupo": "Ministério Angelorum", "cidade": "Formosa - GO" }` |
+| `cantai-rascunho` | repertório em edição (formato abaixo) |
+| `cantai-repertorios` | lista de repertórios salvos, no mesmo formato, com `id` e `salvo` (data ISO) |
+| `cantai-bib` | `{ "modo": "momentos" \| "tempos" \| "acervo", "filtro": "Todos" }` |
+| `cantai-who`, `cantai-conf` | escolhas da página de repertório publicado |
+
+Repertório (rascunho ou salvo):
+
+```json
+{
+  "id": "lq7x1a2b3c",
+  "missa": { "grupo": "…", "titulo": "…", "data": "2026-11-22", "tempo": "…", "horario": "8:30",
+             "chegada": "7:30", "local": "…", "cidade": "…" },
+  "itens": [
+    { "momento": "Entrada", "titulo": "…", "autor": "…", "links": [["Ouvir", "https://…"]],
+      "busca": false, "talvez": false, "mat": "b:titulo normalizado" }
+  ],
+  "pdf": { "simbolo": "coracao", "cabecalho": "Repertório da Santa Missa" }
+}
+```
+
+`pdf.simbolo` é o id de um símbolo de `simbolos.js` (`cantai`, `coracao`, `maria`, `cruz`, `calice`, `coroa`,
+`chirho`, `estrela`, `lira`, `gregoriano`) ou `grupo`, para usar a logo enviada pelo grupo.
+
+### IndexedDB (banco `cantai`, versão 1)
+
+| Tabela | Chave | Formato |
+|---|---|---|
+| `musicas` | `id` | `{ "id": "b:salve regina" \| "u:<id>", "titulo", "autor", "momentos": [], "tempos": [], "links": [[rotulo, url]], "cifra": "texto", "tom": "A", "anexos": [{ "id": "f:<id>", "nome", "tipo", "tam" }], "propria": true/false, "atualizada": "ISO" }` |
+| `arquivos` | `id` | `{ "id": "f:<id>" \| "logo-grupo", "blob": Blob }` |
+
+`b:` marca a cifra ou partitura de um canto da biblioteca; `u:` marca uma música criada pelo grupo.
+
+### Cifra
+
+Texto simples, com acordes na linha de cima e letra na de baixo:
+
+```
+[Intro] A  D  E
+
+A       D  E   D           Bm   E
+Salve, Regina, Mater misericordiae
+```
+
+- Linha de acordes: só acordes (`A`, `F#m`, `D/F#`, `G4`, `C7M`, `A#dim`, `Bb`, `N.C.`, `2x`…).
+- Linha de seção: `[Refrão]`, `[Intro] G D`, `Intro: G D`, `Tom: G`, `Ponte:`…
+- Qualquer outra linha é letra.

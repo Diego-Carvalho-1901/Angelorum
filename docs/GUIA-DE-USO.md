@@ -1,113 +1,119 @@
-# Guia de uso — preparando o repertório de uma nova missa
+# Guia de uso
 
-Passo a passo para quem vai montar o material de uma próxima missa. Supõe que a instalação do README já foi feita.
+Duas partes: **para grupos de música** (usar o site) e **para quem mantém o site** (agenda, biblioteca, repertórios
+publicados e símbolos).
 
-> **Caminho rápido (pelo site):** abra **Montar repertório**, preencha a missa, escolha os cantos e use
-> **Copiar mensagem para o WhatsApp** para mandar no grupo. Quando o repertório estiver fechado, use **Copiar arquivo
-> para publicar no site** e siga a partir do passo 2, colando o conteúdo copiado no novo arquivo.
+---
 
-## 0. Cadastre a missa na agenda
+## Parte 1 — Para grupos de música
 
-Em `data/agenda.json`, inclua a missa (ou confira se ela já está lá):
+### 1. Diga o nome do grupo
 
-```json
-{ "data": "2027-01-10", "titulo": "Batismo do Senhor", "tempo_liturgico": "Festa do Batismo do Senhor" }
-```
+Na página inicial, preencha **"Como se chama o seu grupo?"** e, se quiser, a cidade. O nome aparece no alto do site,
+na capa do PDF e no fim da mensagem do WhatsApp. No mesmo cartão dá para **enviar a logo do grupo**, que depois pode
+ser usada como símbolo da capa.
 
-Enquanto não houver repertório, o site mostra a missa em **Missas do mês** com o aviso
-**"Repertório ainda não publicado"**.
+### 2. Monte o seu acervo de cifras e partituras
 
-## 1. Guarde o texto original
+Em **Biblioteca**:
 
-Copie as mensagens do WhatsApp para `data/fonte/` (por exemplo `data/fonte/2027-01-10-repertorio.txt`). Assim fica
-registrado de onde cada informação veio.
+- escolha um canto e toque em **Adicionar cifra ou partitura**;
+- na aba **Cifra**, informe o tom e escreva ou cole a cifra com os **acordes na linha de cima** e a letra embaixo.
+  A prévia ao lado mostra os acordes em laranja. Use `[Refrão]`, `[Intro] G D` ou `Intro: G D` para marcar as partes;
+- na aba **Partitura**, envie imagens (foto ou print) ou PDF, pelo botão ou arrastando os arquivos;
+- toque em **Salvar no acervo**.
 
-## 2. Crie o arquivo de dados
+Para um canto que não está na biblioteca, use **Nova música**. Tudo o que você guardou aparece na aba **Meu acervo**.
 
-Cole o arquivo gerado pelo site em `data/missa-2027-01-10.json`, **ou** copie o arquivo da última missa e troque o
-conteúdo:
+> Dica: ao colar uma cifra de outro site, confira se os acordes continuam alinhados sobre as sílabas. O campo usa
+> fonte de largura fixa justamente para isso.
 
-```bash
-cp data/missa-2026-12-13.json data/missa-2027-01-10.json
-```
+### 3. Monte o repertório
 
-Preencha seguindo as regras de conversão do README (seção 9) e a referência em `FORMATO-DOS-DADOS.md`. Dicas:
+Em **Montar repertório**:
 
-- mantenha a **ordem da missa** — é ela que define a numeração I, II, III…;
-- música "Talvez" → `"a_confirmar": true`;
-- duas versões de referência da mesma música → dois itens em `links`, cada um com seu rótulo; a primeira vira o QR code;
-- divisão vocal só no refrão → `"trecho": "Refrão · divisão vocal"` e a explicação das estrofes em `observacao`;
-- datas de ensaio ainda sem horário → `"horario": "A definir"` (ou simplesmente omita o campo).
+1. Preencha a missa: celebração, data, tempo litúrgico, horário, chegada do grupo, local.
+2. Em cada momento, escolha um canto. Os primeiros da lista são **sugestões para o tempo litúrgico** que você
+   digitou. Também aparecem os cantos do **Meu acervo**, e há **Outro canto (digitar)…**.
+3. Marque **A confirmar** nos cantos que ainda são "talvez".
+4. Use **Adicionar cifra ou partitura** direto no momento, se ainda não tiver o material.
+5. Reorganize com ↑ ↓ ✕ e **Adicionar momento**. Momentos repetidos, como duas comunhões, viram
+   Comunhão I / II sozinhos.
+6. **Salvar nos meus repertórios** faz a missa aparecer em **Missas do mês** e na próxima missa do início.
+7. **Copiar mensagem para o WhatsApp** e cole no grupo.
 
-No VS Code, o campo `"$schema"` no topo do arquivo ativa autocompletar e aviso de erro enquanto você digita.
+Atalhos úteis: em **Missas do mês**, o botão **Montar este repertório** abre o editor já com a data; em qualquer
+repertório, **Partir de um repertório… → Usar como base** copia todos os cantos.
 
-Depois, aponte a missa da agenda para o arquivo:
+### 4. Baixe o PDF
 
-```json
-{ "data": "2027-01-10", "titulo": "Batismo do Senhor", "tempo_liturgico": "Festa do Batismo do Senhor",
-  "repertorio": "missa-2027-01-10.json" }
-```
+No fim do Montar repertório:
 
-## 3. Valide
+1. ajuste o **texto no alto da capa** (padrão: "Repertório da Santa Missa");
+2. escolha o **símbolo da capa** ou **Logo do meu grupo**;
+3. toque em **Baixar PDF do repertório**.
 
-```bash
-python -m angelorum validar -d data/missa-2027-01-10.json
-```
+O PDF sai com capa, sumário e uma seção para cada canto, com a cifra e as partituras guardadas. Se o download não
+começar sozinho, use o link **toque aqui para baixar** que aparece embaixo do botão.
 
-Se aparecerem as três linhas com `✓` (repertório, agenda e biblioteca), está tudo certo. Se aparecer `erro:`, a mensagem diz o
-campo e a posição.
+### 5. Bom saber
 
-## 4. Gere
+- Tudo fica **neste navegador**. Em outro celular ou computador, o acervo começa vazio.
+- Limpar os dados do navegador apaga o acervo e os repertórios salvos.
+- Para compartilhar com o grupo, mande o PDF e a mensagem.
 
-```bash
-python -m angelorum tudo -d data/missa-2027-01-10.json
-```
+---
 
-Arquivos em `dist/`: o site inteiro (a nova missa ganha `repertorio/2027-01-10.html` e passa a aparecer como
-publicada, e as músicas dela entram na biblioteca) e `Repertorio_2027-01-10.pdf`.
+## Parte 2 — Para quem mantém o site
 
-Para ajustar o layout do PDF no navegador antes de imprimir:
+Supõe a instalação do README (`pip install -e ".[dev]"`).
 
-```bash
-python -m angelorum pdf -d data/missa-2027-01-10.json --html-debug dist/debug.html
-```
+### Missas do mês: `data/agenda.json`
 
-Abra `dist/debug.html` no Chrome, use o DevTools (modo de impressão) para testar mudanças no CSS e depois leve as
-mudanças para `src/angelorum/templates/pdf.css`.
-
-## 5. Confira
-
-- [ ] Abrir o PDF e conferir se nenhuma música ficou cortada entre páginas.
-- [ ] Apontar a câmera do celular para dois ou três QR codes.
-- [ ] Abrir `dist/index.html`: a próxima missa aparece no início?
-- [ ] Em **Missas do mês**, a missa aparece com **Abrir repertório**?
-- [ ] Abrir o repertório no celular, escolher seu nome e ver se a sua voz fica destacada.
-- [ ] Marcar "Esconder músicas a confirmar" e conferir o contador.
-
-## 6. Publique
-
-```bash
-git add data/ dist/
-git commit -m "Repertório da missa de 10/01/2027"
-git push
-```
-
-Com o GitHub Pages ligado (README, seção 14), o site atualiza sozinho em alguns minutos. O PDF você manda direto no
-grupo — ele não vai para o repositório.
-
-## 7. Aumentando a biblioteca
-
-Para fixar a gravação de uma música que hoje abre "Buscar no YouTube", ou incluir uma música nova, edite
-`data/biblioteca.json`:
+Inclua uma entrada por missa:
 
 ```json
-{ "titulo": "Noite Feliz", "autor": "Franz Xaver Gruber", "momentos": ["Comunhão", "Canto Final"], "tempos": ["Natal"],
-  "links": [{ "rotulo": "Ouvir", "url": "https://www.youtube.com/watch?v=…" }] }
+{ "data": "2027-02-07", "titulo": "Missa do 5º Domingo do Tempo Comum", "tempo_liturgico": "Quinto Domingo do Tempo Comum" }
 ```
 
-Rode `python -m angelorum site` e publique.
+Sem o campo `repertorio`, o site mostra "Repertório ainda não publicado", com o botão para o grupo montar o seu.
 
-## 8. Mudanças rápidas de última hora
+### Publicar um repertório para todos
 
-Uma música mudou na véspera? Edite só aquele item no JSON e rode `python -m angelorum tudo` de novo. PDF e site
-saem atualizados juntos, sem risco de um ficar diferente do outro.
+1. Monte o repertório no site e use **Para quem mantém o site → Copiar arquivo do repertório**.
+2. Salve o conteúdo copiado em `data/missa-AAAA-MM-DD.json`.
+3. Aponte a missa da agenda para ele: `"repertorio": "missa-AAAA-MM-DD.json"`. Se quiser, acrescente uma `"nota"`.
+4. `python -m angelorum validar`, depois `python -m angelorum site`, commit e push.
+
+A missa ganha a página `repertorio/AAAA-MM-DD.html`, e os cantos dela entram na biblioteca com os links reais.
+
+### Biblioteca base: `data/biblioteca.json`
+
+- Novo canto: `{ "titulo", "autor", "momentos": [...], "tempos": [...], "links": [{ "rotulo": "Ouvir", "url": "…" }] }`.
+  Sem `links`, o site mostra "Buscar no YouTube".
+- Novos momentos e tempos: nas listas `momentos` e `tempos`. O site valida os nomes.
+
+### Símbolos da capa
+
+```bash
+pip install svgelements
+# edite ferramentas/simbolos_fonte.py (desenhe a função e inclua em SIMBOLOS)
+python ferramentas/simbolos_fonte.py
+python -m angelorum site
+```
+
+O script centraliza e ajusta cada desenho automaticamente.
+
+### Conferir antes de publicar
+
+- [ ] `pytest` sem falhas.
+- [ ] `dist/index.html` abre no navegador, e a próxima missa e o mês estão certos.
+- [ ] No Montar repertório, gerar um PDF com um canto que tenha cifra e outro com partitura.
+- [ ] Abrir o site no celular e conferir a barra de atalhos embaixo.
+
+### PDF Python do repertório publicado (versão 1.x)
+
+```bash
+playwright install chromium
+python -m angelorum pdf -d data/missa-2026-12-13.json
+```
