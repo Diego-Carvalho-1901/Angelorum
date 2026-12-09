@@ -38,9 +38,11 @@ def _copia_dados(tmp_path, alterar_agenda=None, alterar_bib=None):
 
 # ---- agenda -------------------------------------------------------------------
 
-def test_agenda_de_dezembro(agenda):
-    assert len(agenda.missas) == 7
-    assert [m.data.day for m in agenda.missas] == [6, 8, 13, 20, 24, 25, 27]
+def test_agenda_de_dezembro_e_janeiro(agenda):
+    assert len(agenda.missas) == 13
+    dez = [m.data.day for m in agenda.missas if m.data.month == 12]
+    assert dez == [6, 8, 13, 20, 24, 25, 27]
+    assert [m.data.day for m in agenda.missas if m.data.year == 2027] == [1, 3, 10, 17, 24, 31]
     pub = agenda.publicadas()
     assert len(pub) == 1 and pub[0].slug == "2026-12-13"
     assert pub[0].horario == "8:30"  # veio do repertório
@@ -49,7 +51,9 @@ def test_agenda_de_dezembro(agenda):
 def test_missas_nao_publicadas_vao_sem_pagina(agenda):
     js = agenda_para_site(agenda)
     sem = [m for m in js if m["pagina"] is None]
-    assert len(sem) == 6
+    assert len(sem) == 12
+    exemplo = next(m for m in js if m["pagina"])
+    assert exemplo["nota"] == "Exemplo do Ministério Angelorum"
     assert next(m for m in js if m["data"] == "2026-12-13")["pagina"] == "repertorio/2026-12-13.html"
 
 
@@ -138,8 +142,10 @@ def test_menu_marca_a_pagina_atual(agenda, bib):
 
 def test_gerar_site_grava_arquivos(tmp_path, agenda, bib):
     gerar_site(agenda, bib, RAIZ / "assets" / "logo.png", tmp_path)
-    for rel in ["index.html", "missas.html", "biblioteca.html", "montar.html",
-                "repertorio/2026-12-13.html", "assets/angelorum.css", "assets/angelorum.js", "assets/logo.jpg"]:
+    for rel in ["index.html", "missas.html", "biblioteca.html", "montar.html", "repertorio/2026-12-13.html",
+                "assets/cantai.css", "assets/cantai.js", "assets/pdf-repertorio.js", "assets/simbolos.js",
+                "assets/fontes.js", "assets/cantai-c.svg", "assets/cantai-c-mini.svg", "assets/logo.jpg",
+                "assets/vendor/pdf-lib.min.js", "assets/vendor/fontkit.umd.min.js"]:
         assert (tmp_path / rel).is_file(), rel
     assert (tmp_path / "assets" / "logo.jpg").read_bytes()[:2] == b"\xff\xd8"  # JPEG
 
@@ -147,3 +153,41 @@ def test_gerar_site_grava_arquivos(tmp_path, agenda, bib):
 def test_json_da_biblioteca_tem_ids_sequenciais(bib):
     js = biblioteca_para_site(bib)
     assert [m["id"] for m in js["musicas"]] == list(range(len(js["musicas"])))
+
+
+def test_fontes_do_pdf_vao_em_base64(tmp_path):
+    import base64, re
+    from angelorum.site import FONTES_PDF, fontes_js
+    js = fontes_js()
+    dados = json.loads(re.search(r"window\.CantaiFontes=(\{.*\});", js).group(1))
+    assert set(dados) == set(FONTES_PDF) | {"capa"}
+    for k, v in dados.items():
+        bruto = base64.b64decode(v)
+        assert bruto[:4] in (b"\x00\x01\x00\x00", b"\x89PNG"), k   # TrueType ou PNG
+
+
+def test_simbolos_da_capa():
+    import re
+    from angelorum.site import ESTATICOS
+    texto = (ESTATICOS / "simbolos.js").read_text(encoding="utf-8")
+    ids = re.findall(r'"id": "([a-z]+)"', texto)
+    assert len(ids) == len(set(ids)) >= 10
+    assert ids[0] == "cantai"
+
+
+def test_marca_cantai_em_todas_as_paginas(agenda, bib):
+    for nome, html in renderizar_paginas(agenda, bib).items():
+        assert 'aria-label="Cantai"' in html, nome
+        assert "cantai.js" in html, nome
+
+
+def test_montar_tem_pdf_e_cifras(agenda, bib):
+    html = renderizar_paginas(agenda, bib)["montar.html"]
+    assert "Baixar PDF do repertório" in html
+    assert "pdf-repertorio.js" in html and "simbolos.js" in html
+    assert "Adicionar cifra ou partitura" in html
+
+
+def test_momentos_especiais(bib):
+    assert "Antífona Mariana" in bib.momentos and "Adoração ao Santíssimo" in bib.momentos
+    assert "Antífona Mariana" in next(m for m in bib.musicas if m.titulo == "Salve Regina").momentos

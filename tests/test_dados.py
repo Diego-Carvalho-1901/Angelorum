@@ -98,7 +98,7 @@ def test_pagina_do_repertorio_renderiza(rep):
     assert html.startswith("<!DOCTYPE html>")
     assert "Primeira Missa do Padre Gabriel" in html
     assert "Gaudete" in html
-    assert 'href="../assets/angelorum.css"' in html  # página fica em dist/repertorio/
+    assert 'href="../assets/cantai.css"' in html  # página fica em dist/repertorio/
     dados = para_dict_site(rep)
     assert len(dados["rep"]) == 14
     assert "{{" not in html and "{%" not in html  # nada do Jinja sobrou
