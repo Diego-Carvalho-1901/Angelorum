@@ -13,6 +13,7 @@ import re
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
+from urllib.parse import urlparse
 
 ROMANOS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X",
            "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX"]
@@ -27,14 +28,20 @@ class Link:
     rotulo: str
     url: str
 
+    def __post_init__(self) -> None:
+        # Só links absolutos https:// (o mesmo critério do site para os links que os grupos digitam).
+        p = urlparse(str(self.url))
+        if p.scheme != "https" or not p.netloc or p.username or p.password:
+            raise DadosInvalidos(f"Link recusado (use um endereço https://): {self.url!r}")
+
 
 @dataclass
 class Voz:
     voz: str        # Soprano, Contralto, Tenor, Baixo...
-    cantores: str   # texto livre: "Laura, Brenda e Deniele"
+    cantores: str   # texto livre: "Ana, Beatriz e Clara"
 
     def nomes(self) -> list[str]:
-        """Separa 'Laura, Brenda e Deniele' em ['Laura', 'Brenda', 'Deniele']."""
+        """Separa 'Ana, Beatriz e Clara' em ['Ana', 'Beatriz', 'Clara']."""
         partes = re.split(r",\s*|\s+e\s+", self.cantores)
         return [p.strip() for p in partes if p.strip()]
 
